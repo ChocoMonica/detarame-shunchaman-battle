@@ -1,1 +1,168 @@
-/* 準備中 */
+/* =========================================================
+   情報戦隊シュンチャマン 電脳バトルゲーム 共通CSS
+   ========================================================= */
+:root {
+  --bg-dark: #0d0914;
+  --bg-panel: #1a1226;
+  --pink-main: #ff2a85;
+  --pink-light: #ff7ab8;
+  --pink-glow: rgba(255, 42, 133, 0.55);
+  --cyan-accent: #00f0ff;
+  --yellow-accent: #ffe600;
+  --text-main: #ffffff;
+  --text-muted: #b8a9c9;
+  --border-color: rgba(255, 42, 133, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  background-color: var(--bg-dark);
+  background-image: 
+    radial-gradient(circle at 20% 20%, rgba(255, 42, 133, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(0, 240, 255, 0.1) 0%, transparent 40%),
+    linear-gradient(rgba(255, 42, 133, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 42, 133, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+
+/* ヘッダー */
+.site-header {
+  width: 100%;
+  background: linear-gradient(90deg, #1f0d1b, #36122c, #1f0d1b);
+  border-bottom: 2px solid var(--pink-main);
+  box-shadow: 0 0 15px var(--pink-glow);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.site-title {
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: var(--text-main);
+  text-shadow: 0 0 8px var(--pink-main);
+}
+
+.site-title span {
+  color: var(--pink-light);
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* 汎用ボタン */
+.btn {
+  background: linear-gradient(135deg, var(--pink-main), #c91463);
+  color: #fff;
+  border: 1px solid var(--pink-light);
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px var(--pink-glow);
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 6px 18px var(--pink-glow);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-sub {
+  background: #281d38;
+  border: 1px solid #6b528c;
+  box-shadow: none;
+  font-size: 0.9rem;
+  padding: 8px 14px;
+}
+
+.btn-sub:hover {
+  border-color: var(--pink-light);
+  box-shadow: 0 0 10px rgba(255, 42, 133, 0.3);
+}
+
+/* メインコンテナ */
+.container {
+  width: 100%;
+  max-width: 960px;
+  padding: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* パネル枠 */
+.panel {
+  background: var(--bg-panel);
+  border: 2px solid var(--border-color);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* バッジ・ステータス表示 */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.badge-pink {
+  background: rgba(255, 42, 133, 0.2);
+  border: 1px solid var(--pink-main);
+  color: var(--pink-light);
+}
+
+.badge-ready {
+  background: rgba(0, 240, 255, 0.15);
+  border: 1px solid var(--cyan-accent);
+  color: var(--cyan-accent);
+}
+
+.badge-warn {
+  background: rgba(255, 230, 0, 0.2);
+  border: 1px solid var(--yellow-accent);
+  color: var(--yellow-accent);
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* 画面切り替え */
+.hidden {
+  display: none !important;
+}
