@@ -1,1 +1,577 @@
-//ready
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>タイピング練習モード（5分間） | 情報戦隊シュンチャマン</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <style>
+    /* 練習モード専用スタイル */
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .course-card {
+      background: #231733;
+      border: 2px solid #593b7a;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .course-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--pink-main);
+      box-shadow: 0 0 18px var(--pink-glow);
+    }
+
+    .course-card h3 {
+      color: var(--pink-light);
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .course-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* ステータスバー（残り時間・打鍵数・コンボ） */
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: #140e1f;
+      border: 1px solid #4a3266;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--cyan-accent);
+      margin-top: 2px;
+    }
+
+    .stat-value.time-alert {
+      color: var(--yellow-accent);
+      animation: pulse 0.8s infinite;
+    }
+
+    /* お題表示エリア */
+    .word-stage {
+      text-align: center;
+      padding: 28px 16px;
+      background: radial-gradient(circle, #2a1840 0%, #160e24 100%);
+      border: 2px solid var(--pink-main);
+      border-radius: 14px;
+      box-shadow: inset 0 0 25px rgba(255, 42, 133, 0.25);
+      position: relative;
+    }
+
+    .word-jp {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .word-roma {
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 2.1rem;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+    }
+
+    .roma-done {
+      color: var(--pink-light);
+      text-shadow: 0 0 8px var(--pink-main);
+    }
+
+    .roma-next {
+      color: var(--yellow-accent);
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+
+    .roma-todo {
+      color: #7d6b94;
+    }
+
+    .shake {
+      animation: shakeAnim 0.2s;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* ビジュアルキーボードガイド */
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      background: #120c1c;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #3f2b57;
+    }
+
+    .kb-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .key-cap {
+      width: 44px;
+      height: 44px;
+      background: #241934;
+      border: 1px solid #533b70;
+      border-bottom-width: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Consolas", monospace;
+      font-weight: bold;
+      font-size: 1rem;
+      color: #d6c8e8;
+      position: relative;
+      transition: all 0.08s;
+    }
+
+    /* ホームポジション（FとJ）の突起目印 */
+    .key-cap.home-key::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      width: 12px;
+      height: 2px;
+      background: var(--cyan-accent);
+      border-radius: 2px;
+    }
+
+    /* 次に押すべきキーのハイライト */
+    .key-cap.active-key {
+      background: var(--pink-main);
+      border-color: #ff9ec7;
+      color: #fff;
+      box-shadow: 0 0 16px var(--pink-main);
+      transform: translateY(-2px);
+    }
+
+    /* リザルト画面 */
+    .result-box {
+      text-align: center;
+    }
+
+    .rank-banner {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--yellow-accent);
+      text-shadow: 0 0 12px rgba(255, 230, 0, 0.5);
+      margin: 12px 0;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .shuncha-speech {
+      background: #28163b;
+      border-left: 5px solid var(--pink-main);
+      border-radius: 8px;
+      padding: 16px 20px;
+      text-align: left;
+      margin: 16px 0 24px;
+      line-height: 1.6;
+    }
+
+    .shuncha-speech strong {
+      color: var(--pink-light);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* フォーカス確保用・非表示インプット */
+    #hidden-input {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      top: 0;
+      left: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-title">情報戦隊<span>シュンチャマン</span>｜5分間タイピング道場</div>
+    <div class="header-controls">
+      <span id="focus-badge" class="badge badge-ready">KEY READY</span>
+      <button id="mute-btn" class="btn btn-sub" onclick="ShunchaSystem.toggleMute(this)">🔊 サウンドON</button>
+      <a href="index.html" class="btn btn-sub">🏠 ホームへ</a>
+    </div>
+  </header>
+
+  <main class="container" onclick="focusInput()">
+    <!-- 1. コース選択画面 -->
+    <section id="screen-select" class="panel">
+      <span class="badge badge-pink">TRAINING MODE（制限時間：5分間）</span>
+      <h2 style="margin-top: 10px; font-size: 1.5rem;">コースを選んでタイピング訓練を始めよう！</h2>
+      <p style="color: var(--text-muted); margin-top: 6px;">
+        制限時間は<strong>5分間（300秒）</strong>！画面下のキーボードガイドを見ながら、焦らず正確に入力しよう。<br>
+        ※ホームポジション（人差し指を <strong>F</strong> と <strong>J</strong> の突起に置く）を意識するとスピードアップ！
+      </p>
+
+      <div class="course-grid">
+        <div class="course-card" onclick="startTraining('beginner')">
+          <h3>🌱 初級コース</h3>
+          <p>ローマ字入力の基本＆パソコンの身近な単語<br>（pasokon, keyboard など）</p>
+          <div style="margin-top: 14px;"><span class="btn">5分間スタート</span></div>
+        </div>
+
+        <div class="course-card" onclick="startTraining('intermediate')">
+          <h3>⚡ 中級コース</h3>
+          <p>スマホ・PCでよく使うIT用語<br>（password, download など）</p>
+          <div style="margin-top: 14px;"><span class="btn">5分間スタート</span></div>
+        </div>
+
+        <div class="course-card" onclick="startTraining('advanced')">
+          <h3>🔥 上級コース</h3>
+          <p>高校「情報Ⅰ」の先取り重要ワード<br>（algorithm, phishing など）</p>
+          <div style="margin-top: 14px;"><span class="btn">5分間スタート</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. プレイ画面 -->
+    <section id="screen-play" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+      <div class="status-bar">
+        <div class="stat-box">
+          <div class="stat-label">のこり時間</div>
+          <div id="stat-time" class="stat-value">05:00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">ただしい打鍵数</div>
+          <div id="stat-keys" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">クリア単語数</div>
+          <div id="stat-words" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">連続コンボ</div>
+          <div id="stat-combo" class="stat-value" style="color: var(--pink-light);">0</div>
+        </div>
+      </div>
+
+      <div id="word-stage" class="word-stage">
+        <div id="word-jp" class="word-jp">準備中...</div>
+        <div id="word-roma" class="word-roma"></div>
+      </div>
+
+      <!-- ビジュアルキーボード -->
+      <div id="keyboard" class="keyboard"></div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: var(--text-muted); font-size: 0.85rem;">※日本語入力がONのままでもそのまま打てます（反応しない時は画面をクリック）</span>
+        <button class="btn btn-sub" onclick="finishTraining()">⏹ 途中で終了して結果を見る</button>
+      </div>
+    </section>
+
+    <!-- 3. リザルト画面 -->
+    <section id="screen-result" class="panel result-box hidden">
+      <span class="badge badge-pink">TRAINING COMPLETE!</span>
+      <h2 style="margin-top: 8px; font-size: 1.6rem;">5分間タイピング訓練 結果発表！</h2>
+      <div id="result-rank" class="rank-banner">RANK A</div>
+
+      <div class="result-grid">
+        <div class="stat-box">
+          <div class="stat-label">総打鍵数</div>
+          <div id="res-keys" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">平均スピード</div>
+          <div id="res-speed" class="stat-value">0.0 打/秒</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">正確率</div>
+          <div id="res-accuracy" class="stat-value">100%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">クリア単語数</div>
+          <div id="res-words" class="stat-value">0</div>
+        </div>
+      </div>
+
+      <div class="shuncha-speech">
+        <strong>🦸‍♂️ 情報戦隊シュンチャマンからのメッセージ：</strong>
+        <span id="res-comment"></span>
+      </div>
+
+      <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn" onclick="retrySameCourse()">🔄 同じコースでもう一度（5分間）</button>
+        <button class="btn btn-sub" onclick="backToSelect()">📋 コース選択にもどる</button>
+        <a href="index.html" class="btn btn-sub">🏠 ホームへもどる</a>
+      </div>
+    </section>
+  </main>
+
+  <input id="hidden-input" type="text" autocomplete="off" />
+
+  <script src="js/words.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    const TIME_LIMIT = 300; // 5分間 = 300秒
+
+    let currentCourse = "beginner";
+    let wordPool = [];
+    let currentWord = null;
+    let charIndex = 0;
+
+    let timeLeft = TIME_LIMIT;
+    let timerId = null;
+    let isPlaying = false;
+
+    let correctKeys = 0;
+    let missKeys = 0;
+    let clearedWords = 0;
+    let combo = 0;
+
+    const KB_LAYOUT = [
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"],
+      ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+      ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+      ["z", "x", "c", "v", "b", "n", "m"]
+    ];
+
+    // キーボード描画
+    function buildKeyboard() {
+      const kb = document.getElementById("keyboard");
+      kb.innerHTML = "";
+      KB_LAYOUT.forEach(row => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "kb-row";
+        row.forEach(k => {
+          const cap = document.createElement("div");
+          cap.className = "key-cap";
+          if (k === "f" || k === "j") cap.classList.add("home-key");
+          cap.dataset.key = k;
+          cap.textContent = k.toUpperCase();
+          rowDiv.appendChild(cap);
+        });
+        kb.appendChild(rowDiv);
+      });
+    }
+
+    // 次に押すキーを光らせる
+    function highlightNextKey() {
+      document.querySelectorAll(".key-cap").forEach(el => el.classList.remove("active-key"));
+      if (!currentWord || charIndex >= currentWord.roma.length) return;
+      const nextChar = currentWord.roma[charIndex].toLowerCase();
+      const targetCap = document.querySelector(`.key-cap[data-key="${nextChar}"]`);
+      if (targetCap) targetCap.classList.add("active-key");
+    }
+
+    // フォーカス管理
+    const hiddenInput = document.getElementById("hidden-input");
+    const focusBadge = document.getElementById("focus-badge");
+
+    function focusInput() {
+      hiddenInput.focus();
+    }
+
+    hiddenInput.addEventListener("focus", () => {
+      focusBadge.textContent = "KEY READY";
+      focusBadge.className = "badge badge-ready";
+    });
+
+    hiddenInput.addEventListener("blur", () => {
+      focusBadge.textContent = "画面をクリック！";
+      focusBadge.className = "badge badge-warn";
+    });
+
+    // トレーニング開始
+    function startTraining(course) {
+      ShunchaSystem.initAudio();
+      currentCourse = course;
+      wordPool = [...WORD_LISTS[course]];
+      shuffleArray(wordPool);
+
+      timeLeft = TIME_LIMIT;
+      correctKeys = 0;
+      missKeys = 0;
+      clearedWords = 0;
+      combo = 0;
+      isPlaying = true;
+
+      document.getElementById("screen-select").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-play").classList.remove("hidden");
+
+      buildKeyboard();
+      updateStatsUI();
+      nextWord();
+      focusInput();
+
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateStatsUI();
+        if (timeLeft <= 0) {
+          finishTraining();
+        }
+      }, 1000);
+    }
+
+    function retrySameCourse() {
+      startTraining(currentCourse);
+    }
+
+    function backToSelect() {
+      clearInterval(timerId);
+      isPlaying = false;
+      document.getElementById("screen-play").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-select").classList.remove("hidden");
+    }
+
+    // 次の単語へ
+    function nextWord() {
+      if (wordPool.length === 0) {
+        wordPool = [...WORD_LISTS[currentCourse]];
+        shuffleArray(wordPool);
+      }
+      currentWord = wordPool.pop();
+      charIndex = 0;
+      renderWord();
+      highlightNextKey();
+    }
+
+    function renderWord() {
+      document.getElementById("word-jp").textContent = currentWord.jp;
+      const roma = currentWord.roma;
+      const done = roma.slice(0, charIndex);
+      const next = roma[charIndex] || "";
+      const todo = roma.slice(charIndex + 1);
+
+      document.getElementById("word-roma").innerHTML =
+        `<span class="roma-done">${done}</span><span class="roma-next">${next}</span><span class="roma-todo">${todo}</span>`;
+    }
+
+    function updateStatsUI() {
+      const min = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+      const sec = String(timeLeft % 60).padStart(2, "0");
+      const timeEl = document.getElementById("stat-time");
+      timeEl.textContent = `${min}:${sec}`;
+      if (timeLeft <= 30) {
+        timeEl.classList.add("time-alert");
+      } else {
+        timeEl.classList.remove("time-alert");
+      }
+
+      document.getElementById("stat-keys").textContent = correctKeys;
+      document.getElementById("stat-words").textContent = clearedWords;
+      document.getElementById("stat-combo").textContent = combo;
+    }
+
+    // キー入力処理
+    window.addEventListener("keydown", (e) => {
+      if (!isPlaying) return;
+      if (e.key === "Tab" || e.key === "Escape") return;
+
+      const typedChar = ShunchaSystem.getCharFromKeyEvent(e);
+      if (!typedChar) return;
+      e.preventDefault();
+
+      const expectedChar = currentWord.roma[charIndex].toLowerCase();
+      if (typedChar === expectedChar) {
+        ShunchaSystem.playSE("type");
+        charIndex++;
+        correctKeys++;
+        combo++;
+
+        if (charIndex >= currentWord.roma.length) {
+          ShunchaSystem.playSE("clear");
+          clearedWords++;
+          nextWord();
+        } else {
+          renderWord();
+          highlightNextKey();
+        }
+        updateStatsUI();
+      } else {
+        ShunchaSystem.playSE("miss");
+        missKeys++;
+        combo = 0;
+        updateStatsUI();
+
+        const stage = document.getElementById("word-stage");
+        stage.classList.remove("shake");
+        void stage.offsetWidth;
+        stage.classList.add("shake");
+      }
+    });
+
+    // 終了＆リザルト表示
+    function finishTraining() {
+      clearInterval(timerId);
+      isPlaying = false;
+      ShunchaSystem.playSE("finish");
+
+      const elapsed = Math.max(1, TIME_LIMIT - timeLeft);
+      const speed = (correctKeys / elapsed).toFixed(1);
+      const totalAttempts = correctKeys + missKeys;
+      const accuracy = totalAttempts > 0 ? Math.round((correctKeys / totalAttempts) * 100) : 100;
+
+      // ランク判定
+      let rankObj = RESULT_COMMENTS.C;
+      if (correctKeys >= RESULT_COMMENTS.S.minKeys) rankObj = RESULT_COMMENTS.S;
+      else if (correctKeys >= RESULT_COMMENTS.A.minKeys) rankObj = RESULT_COMMENTS.A;
+      else if (correctKeys >= RESULT_COMMENTS.B.minKeys) rankObj = RESULT_COMMENTS.B;
+
+      document.getElementById("result-rank").textContent = rankObj.title;
+      document.getElementById("res-keys").textContent = `${correctKeys} 打`;
+      document.getElementById("res-speed").textContent = `${speed} 打/秒`;
+      document.getElementById("res-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("res-words").textContent = `${clearedWords} 語`;
+      document.getElementById("res-comment").textContent = rankObj.message;
+
+      document.getElementById("screen-play").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    // 初期フォーカス
+    window.addEventListener("load", focusInput);
+  </script>
+</body>
+</html>
