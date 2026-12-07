@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情報戦隊シュンチャマン 電脳バトルゲーム | 公式サイト</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <style>
+    /* =========================================================
+       共通保険スタイル ＆ ホームページ（index.html）専用スタイル
+       ========================================================= */
+    :root {
+      --bg-dark: #0d0914;
+      --bg-panel: #1a1226;
+      --pink-main: #ff2a85;
+      --pink-light: #ff7ab8;
+      --pink-glow: rgba(255, 42, 133, 0.55);
+      --cyan-accent: #00f0ff;
+      --yellow-accent: #ffe600;
+      --text-main: #ffffff;
+      --text-muted: #b8a9c9;
+      --border-color: rgba(255, 42, 133, 0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 42, 133, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(0, 240, 255, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(255, 42, 133, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 42, 133, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hidden { display: none !important; }
+
+    .site-header {
+      width: 100%;
+      background: linear-gradient(90deg, #1f0d1b, #36122c, #1f0d1b);
+      border-bottom: 2px solid var(--pink-main);
+      box-shadow: 0 0 15px var(--pink-glow);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .site-title { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.04em; }
+    .site-title span { color: var(--pink-light); }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      padding: 22px 18px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--pink-main), #c91463);
+      color: #fff;
+      border: 1px solid var(--pink-light);
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--pink-glow);
+      transition: transform 0.14s, filter 0.14s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.14); }
+    .btn-cyan {
+      background: linear-gradient(135deg, #0099cc, #006699);
+      border-color: var(--cyan-accent);
+      box-shadow: 0 4px 14px rgba(0, 240, 255, 0.35);
+    }
+    .btn-sub {
+      background: #281d38;
+      border: 1px solid #6b528c;
+      box-shadow: none;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+    }
+
+    /* ヒーローバナー */
+    .hero-banner {
+      background: linear-gradient(135deg, #271133 0%, #160d24 60%, #2d1230 100%);
+      border: 2px solid var(--pink-main);
+      border-radius: 18px;
+      padding: 28px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(255, 42, 133, 0.2);
+    }
+    @media (max-width: 720px) {
+      .hero-banner { grid-template-columns: 1fr; text-align: center; }
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 42, 133, 0.25);
+      border: 1px solid var(--pink-main);
+      color: var(--pink-light);
+      font-size: 0.82rem;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-size: 2.1rem;
+      font-weight: 900;
+      line-height: 1.25;
+      text-shadow: 0 0 14px var(--pink-main);
+      margin-bottom: 12px;
+    }
+    .hero-title span { color: var(--yellow-accent); }
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 720px) {
+      .hero-actions { justify-content: center; }
+    }
+
+    .hero-visual {
+      width: 210px;
+      height: 210px;
+      border-radius: 18px;
+      background: radial-gradient(circle, #3b1952 0%, #180d26 100%);
+      border: 2px solid var(--pink-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px var(--pink-glow);
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 進捗ステータスバー */
+    .progress-panel {
+      background: var(--bg-panel);
+      border: 1px solid #4c2d6e;
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .progress-count {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--cyan-accent);
+    }
+
+    /* チャプター一覧グリッド */
+    .section-heading {
+      font-size: 1.35rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .chapter-card {
+      background: #1c132b;
+      border: 2px solid #482e66;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .chapter-card.playable {
+      border-color: var(--pink-main);
+      cursor: pointer;
+    }
+    .chapter-card.playable:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 20px var(--pink-glow);
+    }
+    .chapter-card.cleared {
+      border-color: var(--yellow-accent);
+      background: linear-gradient(180deg, #281b3b 0%, #1c132b 100%);
+    }
+    .chapter-card.wip {
+      opacity: 0.72;
+    }
+    .chapter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chapter-num {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--pink-light);
+      letter-spacing: 0.06em;
+    }
+    .status-tag {
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 3px 9px;
+      border-radius: 12px;
+    }
+    .tag-clear {
+      background: rgba(255, 230, 0, 0.2);
+      border: 1px solid var(--yellow-accent);
+      color: var(--yellow-accent);
+    }
+    .tag-open {
+      background: rgba(255, 42, 133, 0.22);
+      border: 1px solid var(--pink-main);
+      color: #fff;
+    }
+    .tag-wip {
+      background: #2b213a;
+      border: 1px solid #594675;
+      color: #9e8cb8;
+    }
+    .chapter-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+    .chapter-enemy {
+      font-size: 0.88rem;
+      color: var(--cyan-accent);
+      font-weight: bold;
+    }
+    .chapter-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* モーダル（プロローグ ＆ エンディング演出） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 4, 12, 0.88);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-card {
+      background: #1a1129;
+      border: 2px solid var(--pink-main);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 0 32px var(--pink-glow);
+    }
+    .modal-visual {
+      font-size: 4rem;
+      margin-bottom: 12px;
+    }
+    .modal-speaker {
+      display: inline-block;
+      background: var(--pink-main);
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.88rem;
+      padding: 3px 14px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+    .modal-text {
+      font-size: 1.15rem;
+      font-weight: bold;
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-title">情報戦隊<span>シュンチャマン</span>｜電脳バトルゲーム</div>
+    <div style="display: flex; gap: 10px;">
+      <button id="btn-open-prologue" type="button" class="btn btn-sub">📖 プロローグ</button>
+      <a href="practice.html" class="btn btn-sub">⌨️ 5分間道場</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. ヒーローバナー -->
+    <section class="hero-banner">
+      <div>
+        <span class="hero-badge">高校「情報Ⅰ」入学前トレーニングRPG</span>
+        <h1 class="hero-title">情報戦隊<span>シュンチャマン</span><br>電脳バトルゲーム</h1>
+        <p class="hero-desc">
+          変身アイテム「Ueo pad（うえおぱっど）」でシュンチャマン・ダウンロード！<br>
+          高校のパソコン室やネットワークに現れる10体のデジタル怪人たちを、タイピングと情報の知識、そして必殺技<strong>「ストロングキープレス」</strong>で撃破しよう！
+        </p>
+        <div class="hero-actions">
+          <a href="sec01.html" class="btn">⚔️ 第1章から出撃する！</a>
+          <a href="practice.html" class="btn btn-cyan">⌨️ 5分間タイピング道場</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img src="assets/images/shunchaman.png" alt="情報戦隊シュンチャマン" onerror="this.style.display='none'; document.getElementById('hero-fallback').classList.remove('hidden');" />
+        <div id="hero-fallback" class="hidden" style="text-align: center; padding: 12px;">
+          <div style="font-size: 4.5rem;">🦸‍♂️💖</div>
+          <div style="font-weight: 900; color: var(--pink-light); margin-top: 6px;">SHUNCHAMAN</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Ueo pad 装着完了</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. クリア進捗ステータス -->
+    <section class="progress-panel">
+      <div>
+        <span style="color: var(--text-muted); font-size: 0.9rem;">ミッション達成状況：</span>
+        <span id="progress-text" class="progress-count">0 / 10 章 クリア</span>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button id="btn-grand-ending" type="button" class="btn hidden">👑 グランドエンディングを見る</button>
+        <button id="btn-reset-save" type="button" class="btn btn-sub" style="font-size: 0.8rem;">🗑️ 記録リセット</button>
+      </div>
+    </section>
+
+    <!-- 3. 全10章チャプター選択 -->
+    <section>
+      <h2 class="section-heading">⚡ チャプター選択（どの章からでも挑戦OK！）</h2>
+      <div id="chapter-grid" class="chapter-grid"></div>
+    </section>
+  </main>
+
+  <!-- プロローグ＆グランドエンディング用モーダル -->
+  <div id="story-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="modal-visual" class="modal-visual">📱✨</div>
+      <div><span id="modal-speaker" class="modal-speaker">はたなかしゅんすけ</span></div>
+      <p id="modal-text" class="modal-text"></p>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <button id="btn-modal-next" type="button" class="btn">▶ 次へ</button>
+        <button id="btn-modal-close" type="button" class="btn btn-sub">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    /* =========================================================
+       全10章データ定義（ready: true の章はプレイ可能）
+       ========================================================= */
+    const CHAPTERS = [
+      {
+        id: "sec01",
+        num: "SECTION 01",
+        title: "タイピングの章",
+        enemy: "vs スペース魔人",
+        desc: "キーボードをすべてスペースキーに変える怪人！120秒以内にローマ字を撃ち込め！",
+        url: "sec01.html",
+        ready: true
+      },
+      {
+        id: "sec02",
+        num: "SECTION 02",
+        title: "2進数・データ量の章",
+        enemy: "vs ゼロイチ怪獣バイナリオン",
+        desc: "すべてを0と1の迷宮に閉じ込める怪獣！2進数変換で突破口を開け！",
+        url: "sec02.html",
+        ready: false
+      },
+      {
+        id: "sec03",
+        num: "SECTION 03",
+        title: "画像・色のデジタル表現の章",
+        enemy: "vs モザイク男爵",
+        desc: "学校の景色を粗いドット絵に変えてしまう男爵！RGBと画素の力で元に戻せ！",
+        url: "sec03.html",
+        ready: false
+      },
+      {
+        id: "sec04",
+        num: "SECTION 04",
+        title: "音・動画のデジタル化の章",
+        enemy: "vs ノイズDJ・サンプリング",
+        desc: "校内放送を爆音ノイズに乗っ取るDJ！標本化・量子化・符号化で音を救え！",
+        url: "sec04.html",
+        ready: false
+      },
+      {
+        id: "sec05",
+        num: "SECTION 05",
+        title: "パスワード・認証の章",
+        enemy: "vs 覗き見怪人クラッカー",
+        desc: "「1234」の単純パスワードを狙う怪人！最強の認証セキュリティを築け！",
+        url: "sec05.html",
+        ready: false
+      },
+      {
+        id: "sec06",
+        num: "SECTION 06",
+        title: "SNS・情報モラルの章",
+        enemy: "vs 炎上デーモン・バズラー",
+        desc: "デマと不適切投稿を拡散させる悪魔！冷静なファクトチェックで鎮火せよ！",
+        url: "sec06.html",
+        ready: false
+      },
+      {
+        id: "sec07",
+        num: "SECTION 07",
+        title: "著作権・知的財産権の章",
+        enemy: "vs パクリ怪盗コピーキャット",
+        desc: "他人のイラストや音楽を無断転載する怪盗！正しいルールの知識で追い詰めろ！",
+        url: "sec07.html",
+        ready: false
+      },
+      {
+        id: "sec08",
+        num: "SECTION 08",
+        title: "ネットワーク・通信の章",
+        enemy: "vs パケット詰まり大王",
+        desc: "IPアドレスとDNSを混乱させてネットを遮断する大王！正しい経路を繋げ！",
+        url: "sec08.html",
+        ready: false
+      },
+      {
+        id: "sec09",
+        num: "SECTION 09",
+        title: "アルゴリズム・プログラミングの章",
+        enemy: "vs 無限ループ将軍",
+        desc: "終わらない繰り返し処理でPCをフリーズさせる将軍！論理的思考で抜け出せ！",
+        url: "sec09.html",
+        ready: false
+      },
+      {
+        id: "sec10",
+        num: "SECTION 10",
+        title: "最終決戦・コンピュータの仕組みの章",
+        enemy: "vs 暴走魔王オーバークロック",
+        desc: "CPU・メモリ・補助記憶装置を暴走させるラスボス！全知識とストロングキープレスで決着だ！",
+        url: "sec10.html",
+        ready: false
+      }
+    ];
+
+    // プロローグ台本
+    const PROLOGUE_SCRIPT = [
+      {
+        visual: "🏫💻⚡",
+        speaker: "ナレーション",
+        text: "新学期を目前に控えた高校のパソコン室に、突如として正体不明のデジタル怪人軍団が現れた！"
+      },
+      {
+        visual: "📱💖🦸‍♂️",
+        speaker: "はたなかしゅんすけ",
+        text: "「新入生たちの大切な『情報Ⅰ』の学び場は俺が守る！Ueo pad（うえおぱっど）起動！……シュンチャマン・ダウンロード！！」"
+      },
+      {
+        visual: "🔥⌨️✨",
+        speaker: "情報戦隊シュンチャマン",
+        text: "「全10章のステージは好きな順番から挑戦できるぞ！まずは『5分間道場』でウォーミングアップするか、第1章のスペース魔人に挑もう！」"
+      }
+    ];
+
+    // 全章制覇グランドエンディング台本（小テスト宣言＋問題未作成オチの二段構え）
+    const GRAND_ENDING_SCRIPT = [
+      {
+        visual: "🏆🎉🦸‍♂️",
+        speaker: "情報戦隊シュンチャマン",
+        text: "「ついに全10章のデジタル怪人を完全撃破したぞ！みんな、本当におめでとう！これで高校『情報Ⅰ』の準備はバッチリだな！」"
+      },
+      {
+        visual: "📝😈✨",
+        speaker: "はたなか先生（第1段オチ）",
+        text: "「……というわけで！今すぐ理解度を確かめるために『全10章総まとめ確認小テスト（全50問）』を実施しまーす！机の上を片付けて！」"
+      },
+      {
+        visual: "😱💦📄",
+        speaker: "はたなか先生（第2段オチ）",
+        text: "「……って、あれ！？プリントを印刷しようと思ったら、俺がまだ小テストの問題を1問も作っていなかったぁぁぁ！！……というわけで今日は解散！！」"
+      }
+    ];
+
+    function getProgress() {
+      try {
+        return JSON.parse(localStorage.getItem("shunchaman_progress") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function renderChapters() {
+      const grid = document.getElementById("chapter-grid");
+      grid.innerHTML = "";
+      const progress = getProgress();
+      let clearCount = 0;
+
+      CHAPTERS.forEach(ch => {
+        const isCleared = !!progress[ch.id];
+        if (isCleared) clearCount++;
+
+        const card = document.createElement("div");
+        card.className = "chapter-card";
+        if (ch.ready) card.classList.add("playable");
+        else card.classList.add("wip");
+        if (isCleared) card.classList.add("cleared");
+
+        let badgeHtml = `<span class="status-tag tag-wip">🔒 準備中</span>`;
+        if (isCleared) badgeHtml = `<span class="status-tag tag-clear">★ CLEARED!</span>`;
+        else if (ch.ready) badgeHtml = `<span class="status-tag tag-open">▶ PLAYABLE</span>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="chapter-top">
+              <span class="chapter-num">${ch.num}</span>
+              ${badgeHtml}
+            </div>
+            <div class="chapter-title">${ch.title}</div>
+            <div class="chapter-enemy">${ch.enemy}</div>
+          </div>
+          <p class="chapter-desc">${ch.desc}</p>
+          <div style="margin-top: 6px;">
+            ${ch.ready
+              ? `<a href="${ch.url}" class="btn" style="width: 100%; padding: 9px;">${isCleared ? "🔄 もう一度プレイ" : "⚔️ ステージへ進む"}</a>`
+              : `<button type="button" class="btn btn-sub" style="width: 100%; cursor: not-allowed;" onclick="alert('${ch.num}『${ch.title}』はただいま制作中です！お楽しみに！')">🛠️ 順次公開予定</button>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById("progress-text").textContent = `${clearCount} / 10 章 クリア`;
+      if (clearCount >= 10) {
+        document.getElementById("btn-grand-ending").classList.remove("hidden");
+      }
+    }
+
+    // モーダルストーリー再生
+    let currentScript = [];
+    let scriptIdx = 0;
+
+    function openStoryModal(script) {
+      currentScript = script;
+      scriptIdx = 0;
+      document.getElementById("story-modal").classList.remove("hidden");
+      renderModalStep();
+    }
+
+    function renderModalStep() {
+      const s = currentScript[scriptIdx];
+      document.getElementById("modal-visual").textContent = s.visual;
+      document.getElementById("modal-speaker").textContent = s.speaker;
+      document.getElementById("modal-text").textContent = s.text;
+      document.getElementById("btn-modal-next").textContent =
+        (scriptIdx >= currentScript.length - 1) ? "完了" : "▶ 次へ";
+    }
+
+    document.getElementById("btn-modal-next").addEventListener("click", () => {
+      scriptIdx++;
+      if (scriptIdx >= currentScript.length) {
+        document.getElementById("story-modal").classList.add("hidden");
+      } else {
+        renderModalStep();
+      }
+    });
+
+    document.getElementById("btn-modal-close").addEventListener("click", () => {
+      document.getElementById("story-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-open-prologue").addEventListener("click", () => {
+      openStoryModal(PROLOGUE_SCRIPT);
+    });
+
+    document.getElementById("btn-grand-ending").addEventListener("click", () => {
+      openStoryModal(GRAND_ENDING_SCRIPT);
+    });
+
+    document.getElementById("btn-reset-save").addEventListener("click", () => {
+      if (confirm("クリア記録をリセットしますか？")) {
+        localStorage.removeItem("shunchaman_progress");
+        renderChapters();
+      }
+    });
+
+    window.addEventListener("load", renderChapters);
+  </script>
+</body>
+</html>
