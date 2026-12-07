@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第1章：vs スペース魔人 | 情報戦隊シュンチャマン</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <style>
+    /* =========================================================
+       共通保険スタイル ＆ 第1章バトル専用スタイル
+       ========================================================= */
+    :root {
+      --bg-dark: #0d0914;
+      --bg-panel: #1a1226;
+      --pink-main: #ff2a85;
+      --pink-light: #ff7ab8;
+      --pink-glow: rgba(255, 42, 133, 0.55);
+      --cyan-accent: #00f0ff;
+      --yellow-accent: #ffe600;
+      --danger-red: #ff3b3b;
+      --text-main: #ffffff;
+      --text-muted: #b8a9c9;
+      --border-color: rgba(255, 42, 133, 0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+    .hidden { display: none !important; }
+
+    .site-header {
+      width: 100%;
+      background: linear-gradient(90deg, #1f0d1b, #36122c, #1f0d1b);
+      border-bottom: 2px solid var(--pink-main);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .site-title { font-size: 1.15rem; font-weight: 900; }
+    .site-title span { color: var(--pink-light); }
+    .header-controls { display: flex; gap: 10px; align-items: center; }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--pink-main), #c91463);
+      color: #fff;
+      border: 1px solid var(--pink-light);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { filter: brightness(1.15); }
+    .btn-sub {
+      background: #281d38;
+      border: 1px solid #6b528c;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    .badge-pink { background: rgba(255,42,133,0.2); border: 1px solid var(--pink-main); color: var(--pink-light); }
+    .badge-ready { background: rgba(0,240,255,0.15); border: 1px solid var(--cyan-accent); color: var(--cyan-accent); }
+    .badge-warn { background: rgba(255,230,0,0.2); border: 1px solid var(--yellow-accent); color: var(--yellow-accent); }
+
+    /* =========================================================
+       ムービー・カットシーン演出エリア（動画＆紙芝居両対応）
+       ========================================================= */
+    .cinema-box {
+      background: #09060e;
+      border: 2px solid var(--pink-main);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 0 24px var(--pink-glow);
+    }
+    .cinema-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 380px;
+      background: radial-gradient(circle at center, #2d1442 0%, #0a0612 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .cinema-screen video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    .story-visual {
+      font-size: 4rem;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 12px rgba(255,42,133,0.6));
+    }
+    .story-speaker {
+      display: inline-block;
+      background: var(--pink-main);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      padding: 3px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .story-speaker.enemy {
+      background: #6b21a8;
+      border: 1px solid #c084fc;
+    }
+    .story-text {
+      font-size: 1.25rem;
+      font-weight: bold;
+      line-height: 1.6;
+      max-width: 720px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+    .cinema-controls {
+      background: #160f22;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #3c2654;
+    }
+
+    /* =========================================================
+       バトルステージUI
+       ========================================================= */
+    .battle-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .battle-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(180deg, #1d1130 0%, #120b1f 100%);
+      border: 2px solid #4c2d6e;
+      border-radius: 14px;
+      padding: 16px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .fighter-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fighter-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .fighter-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: #2b1a42;
+      border: 2px solid var(--pink-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .fighter-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .fighter-avatar.enemy-avatar {
+      border-color: #a855f7;
+    }
+    .fighter-name {
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+    .bar-wrap {
+      width: 100%;
+      height: 14px;
+      background: #0b0712;
+      border-radius: 8px;
+      border: 1px solid #4e3869;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width 0.25s ease-out;
+    }
+    .sp-fill {
+      background: linear-gradient(90deg, #ff2a85, #ffe600);
+      width: 0%;
+    }
+    .hp-fill {
+      background: linear-gradient(90deg, #9333ea, #ef4444);
+      width: 100%;
+    }
+    .timer-center {
+      text-align: center;
+      background: #0d0817;
+      border: 2px solid var(--cyan-accent);
+      border-radius: 12px;
+      padding: 8px 16px;
+      min-width: 110px;
+    }
+    .timer-label { font-size: 0.72rem; color: var(--text-muted); }
+    .timer-num { font-size: 1.7rem; font-weight: 900; color: var(--cyan-accent); }
+    .timer-num.danger { color: var(--danger-red); animation: pulse 0.7s infinite; }
+
+    /* お題表示 */
+    .word-stage {
+      text-align: center;
+      padding: 20px 14px;
+      background: radial-gradient(circle, #2a1840 0%, #160e24 100%);
+      border: 2px solid var(--pink-main);
+      border-radius: 14px;
+      position: relative;
+    }
+    .word-jp { font-size: 1.75rem; font-weight: 900; margin-bottom: 8px; }
+    .word-roma {
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 1.9rem;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+    }
+    .roma-done { color: var(--pink-light); }
+    .roma-next { color: var(--yellow-accent); text-decoration: underline; text-underline-offset: 6px; }
+    .roma-todo { color: #7d6b94; }
+
+    /* 必殺技カットイン演出 */
+    .finisher-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 42, 133, 0.9);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      animation: flashIn 0.2s ease-out;
+    }
+    .finisher-title {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 4px 20px #000;
+      letter-spacing: 0.08em;
+    }
+    .finisher-sub {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--yellow-accent);
+      margin-top: 8px;
+      text-shadow: 0 2px 10px #000;
+    }
+    @keyframes flashIn {
+      0% { transform: scale(1.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* キーボードガイド */
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+      background: #120c1c;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #3f2b57;
+    }
+    .kb-row { display: flex; gap: 5px; }
+    .key-cap {
+      width: 40px;
+      height: 38px;
+      background: #241934;
+      border: 1px solid #533b70;
+      border-bottom-width: 3px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Consolas", monospace;
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: #d6c8e8;
+      position: relative;
+    }
+    .key-cap.home-key::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      width: 10px;
+      height: 2px;
+      background: var(--cyan-accent);
+    }
+    .key-cap.active-key {
+      background: var(--pink-main);
+      border-color: #ff9ec7;
+      color: #fff;
+      box-shadow: 0 0 12px var(--pink-main);
+      transform: translateY(-2px);
+    }
+
+    .shake { animation: shakeAnim 0.22s; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    #hidden-input { position: fixed; opacity: 0; pointer-events: none; top: 0; left: 0; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-title">情報戦隊<span>シュンチャマン</span>｜第1章：vs スペース魔人</div>
+    <div class="header-controls">
+      <span id="focus-badge" class="badge badge-ready">KEY READY</span>
+      <button id="mute-btn" class="btn btn-sub" type="button">🔊 サウンドON</button>
+      <a href="index.html" class="btn btn-sub">🏠 ホームへ</a>
+    </div>
+  </header>
+
+  <main class="container" id="main-container">
+    <!-- =====================================================
+         1. 開幕ムービー（イントロカットシーン）
+         ===================================================== -->
+    <section id="screen-intro" class="cinema-box">
+      <div class="cinema-screen" id="intro-screen-area">
+        <!-- assets/videos/sec01_intro.mp4 があれば自動再生 -->
+        <video id="intro-video" class="hidden" playsinline></video>
+        <!-- 動画がない時の特撮紙芝居演出 -->
+        <div id="intro-novel">
+          <div id="intro-visual" class="story-visual">👾⌨️</div>
+          <div><span id="intro-speaker" class="story-speaker enemy">スペース魔人</span></div>
+          <p id="intro-text" class="story-text">「ガハハハ！新入生どもめ、パソコン室のキーボードをすべて『スペースキー』に改造してやったぞ！文字など一生打てんわ！」</p>
+        </div>
+      </div>
+      <div class="cinema-controls">
+        <span class="badge badge-pink" id="intro-step-label">SCENE 1 / 3</span>
+        <div style="display: flex; gap: 10px;">
+          <button id="btn-intro-next" type="button" class="btn">▶ 次へ進む</button>
+          <button id="btn-intro-skip" type="button" class="btn btn-sub">⏩ バトルへスキップ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         2. バトルステージ（120秒タイピング）
+         ===================================================== -->
+    <section id="screen-battle" class="battle-layout hidden">
+      <!-- ステータス＆HPバー -->
+      <div class="battle-arena" id="battle-arena">
+        <!-- 味方：シュンチャマン -->
+        <div class="fighter-card">
+          <div class="fighter-header">
+            <div class="fighter-avatar">
+              <img src="assets/images/shunchaman.png" alt="シュンチャマン" onerror="this.style.display='none'; this.parentElement.textContent='🦸‍♂️';" />
+            </div>
+            <div>
+              <div class="fighter-name" style="color: var(--pink-light);">情報戦隊シュンチャマン</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">必殺ゲージ（SP）：<span id="sp-text">0</span>%</div>
+            </div>
+          </div>
+          <div class="bar-wrap"><div id="sp-bar" class="bar-fill sp-fill"></div></div>
+        </div>
+
+        <!-- 制限時間 120秒 -->
+        <div class="timer-center">
+          <div class="timer-label">のこり時間</div>
+          <div id="battle-timer" class="timer-num">120</div>
+        </div>
+
+        <!-- 敵：スペース魔人 -->
+        <div class="fighter-card">
+          <div class="fighter-header" style="justify-content: flex-end; text-align: right;">
+            <div>
+              <div class="fighter-name" style="color: #d8b4fe;">スペース魔人</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">敵HP：<span id="enemy-hp-text">100</span> / 100</div>
+            </div>
+            <div class="fighter-avatar enemy-avatar">
+              <img src="assets/images/enemy01.png" alt="スペース魔人" onerror="this.style.display='none'; this.parentElement.textContent='👾';" />
+            </div>
+          </div>
+          <div class="bar-wrap"><div id="enemy-hp-bar" class="bar-fill hp-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- お題ワード -->
+      <div id="word-stage" class="word-stage">
+        <div id="word-jp" class="word-jp">準備中...</div>
+        <div id="word-roma" class="word-roma"></div>
+      </div>
+
+      <!-- ビジュアルキーボード -->
+      <div id="keyboard" class="keyboard"></div>
+    </section>
+
+    <!-- =====================================================
+         3. 終了分岐ムービー（勝利オチ / 敗北ルート）
+         ===================================================== -->
+    <section id="screen-ending" class="cinema-box hidden">
+      <div class="cinema-screen">
+        <video id="ending-video" class="hidden" playsinline></video>
+        <div id="ending-novel">
+          <div id="ending-visual" class="story-visual">💥⌨️💥</div>
+          <div><span id="ending-speaker" class="story-speaker">情報戦隊シュンチャマン</span></div>
+          <p id="ending-text" class="story-text"></p>
+        </div>
+      </div>
+      <div class="cinema-controls">
+        <span class="badge badge-pink" id="ending-badge">RESULT</span>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button id="btn-ending-next" type="button" class="btn">▶ 次へ</button>
+          <button id="btn-retry" type="button" class="btn hidden">🔄 もう一度戦う</button>
+          <a id="btn-to-practice" href="practice.html" class="btn btn-sub hidden">⌨️ 5分間道場で特訓する</a>
+          <a id="btn-to-home" href="index.html" class="btn hidden">🏠 ホームへもどる</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 必殺技カットイン -->
+  <div id="finisher-overlay" class="finisher-overlay hidden">
+    <div style="font-size: 4rem;">⌨️⚡💥</div>
+    <div class="finisher-title">ストロングキープレス！！</div>
+    <div class="finisher-sub">渾身の物理キーボード打撃で特大ダメージ！</div>
+  </div>
+
+  <input id="hidden-input" type="text" autocomplete="off" />
+
+  <script src="js/words.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    /* =========================================================
+       第1章：vs スペース魔人 バトルロジック
+       ========================================================= */
+    const BATTLE_TIME_LIMIT = 120; // 制限時間120秒
+    const MAX_ENEMY_HP = 100;
+
+    // 開幕カットシーンのセリフ台本（sec01_intro.mp4 がない時に再生）
+    const INTRO_SCENES = [
+      {
+        visual: "👾⌨️",
+        speaker: "スペース魔人",
+        isEnemy: true,
+        text: "「ガハハハ！新入生どもめ、パソコン室のキーボードをすべて『スペースキー』に改造してやったぞ！文字など一生打てんわ！」"
+      },
+      {
+        visual: "📱✨🦸‍♂️",
+        speaker: "はたなかしゅんすけ",
+        isEnemy: false,
+        text: "「そうはさせるか！Ueo pad（うえおぱっど）起動！……シュンチャマン・ダウンロード！！」"
+      },
+      {
+        visual: "💖⚡🦸‍♂️",
+        speaker: "情報戦隊シュンチャマン",
+        isEnemy: false,
+        text: "「キーボードの秩序は俺が守る！新入生のみんな、120秒以内に正しいローマ字を撃ち込んでスペース魔人を倒すぞ！」"
+      }
+    ];
+
+    // 勝利ルート（お約束のオチ）台本
+    const WIN_SCENES = [
+      {
+        visual: "⌨️💥👾",
+        speaker: "情報戦隊シュンチャマン",
+        isEnemy: false,
+        text: "「とどめだぁぁ！必殺――『ストロングキープレス』！！（ドゴォォォン！！）」"
+      },
+      {
+        visual: "😵💫💨",
+        speaker: "スペース魔人",
+        isEnemy: true,
+        text: "「ぐわぁぁ！物理的な打撃力が強すぎるぅぅ……！（バタン）」"
+      },
+      {
+        visual: "🙇‍♂️💦⌨️",
+        speaker: "はたなかしゅんすけ（オチ）",
+        isEnemy: false,
+        text: "「やったぜ大勝利！……って、うわあああ！気合を入れすぎて学校の備品キーボードが真っ二つに割れたぁ！……このあと職員室でめちゃくちゃ怒られました。」"
+      }
+    ];
+
+    // 失敗ルート（タイムアップ）台本
+    const LOSE_SCENES = [
+      {
+        visual: "👾⬜⬜⬜",
+        speaker: "スペース魔人",
+        isEnemy: true,
+        text: "「時間切れだガハハ！見ろ、お前のパソコンもすべてスペースキーになったぞ！」"
+      },
+      {
+        visual: "😱⬜⬜⬜",
+        speaker: "情報戦隊シュンチャマン",
+        isEnemy: false,
+        text: "「しまったぁ！何を打っても『　　　　　』の空白しか入力できない……！5分間タイピング道場で腕を磨いてリベンジだ！」"
+      }
+    ];
+
+    // バトル用ワード（外部 words.js があれば合体して使用）
+    const BATTLE_WORDS = [
+      { jp: "スペースキー", roma: "supe-suki-" },
+      { jp: "ホームポジション", roma: "ho-mupojishon" },
+      { jp: "ローマ字入力", roma: "ro-majinyuuryoku" },
+      { jp: "パソコン", roma: "pasokon" },
+      { jp: "キーボード", roma: "ki-bo-do" },
+      { jp: "うえおぱっど", roma: "ueopaddo" },
+      { jp: "シュンチャマン", roma: "shunchaman" },
+      { jp: "ダウンロード", roma: "daunro-do" },
+      { jp: "インターネット", roma: "inta-netto" },
+      { jp: "パスワード", roma: "pasuwa-do" },
+      { jp: "エンターキー", roma: "enta-ki-" },
+      { jp: "バックスペース", roma: "bakkusupe-su" },
+      { jp: "情報（じょうほう）", roma: "jouhou" },
+      { jp: "画面（がめん）", roma: "gamen" },
+      { jp: "ストロングキープレス", roma: "sutoronguki-puresu" }
+    ];
+
+    // 効果音＆キー判定ラッパー
+    const AudioHelper = {
+      isMuted: false,
+      ctx: null,
+      play(type) {
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+          ShunchaSystem.isMuted = this.isMuted;
+          ShunchaSystem.playSE(type);
+          return;
+        }
+        if (this.isMuted) return;
+        try {
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.frequency.setValueAtTime(type === "miss" ? 130 : 700, now);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } catch (e) {}
+      },
+      getChar(e) {
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.getCharFromKeyEvent) {
+          return ShunchaSystem.getCharFromKeyEvent(e);
+        }
+        if (e.code && e.code.startsWith("Key")) return e.code.slice(3).toLowerCase();
+        if (e.code && e.code.startsWith("Digit")) return e.code.slice(5);
+        if (e.code === "Minus" || e.key === "-" || e.key === "ー") return "-";
+        if (e.key && e.key.length === 1 && /^[a-zA-Z0-9-]$/.test(e.key)) return e.key.toLowerCase();
+        return null;
+      }
+    };
+
+    // 状態変数
+    let introIndex = 0;
+    let endingScenes = [];
+    let endingIndex = 0;
+
+    let timeLeft = BATTLE_TIME_LIMIT;
+    let enemyHp = MAX_ENEMY_HP;
+    let spGauge = 0;
+    let timerId = null;
+    let isBattleActive = false;
+
+    let wordPool = [];
+    let currentWord = null;
+    let charIndex = 0;
+
+    const KB_LAYOUT = [
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"],
+      ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+      ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+      ["z", "x", "c", "v", "b", "n", "m"]
+    ];
+
+    /* =========================================================
+       フェーズ1：開幕ムービー制御
+       ========================================================= */
+    function initIntro() {
+      const video = document.getElementById("intro-video");
+      video.src = "assets/videos/sec01_intro.mp4";
+      video.onloadeddata = () => {
+        // MP4動画が存在すれば動画モードで再生
+        document.getElementById("intro-novel").classList.add("hidden");
+        video.classList.remove("hidden");
+        video.play().catch(() => {});
+        video.onended = startBattle;
+      };
+      video.onerror = () => {
+        // MP4動画が未設置なら紙芝居モードを表示
+        video.classList.add("hidden");
+        document.getElementById("intro-novel").classList.remove("hidden");
+        renderIntroScene();
+      };
+    }
+
+    function renderIntroScene() {
+      const s = INTRO_SCENES[introIndex];
+      document.getElementById("intro-visual").textContent = s.visual;
+      const spEl = document.getElementById("intro-speaker");
+      spEl.textContent = s.speaker;
+      spEl.className = s.isEnemy ? "story-speaker enemy" : "story-speaker";
+      document.getElementById("intro-text").textContent = s.text;
+      document.getElementById("intro-step-label").textContent = `SCENE ${introIndex + 1} / ${INTRO_SCENES.length}`;
+      document.getElementById("btn-intro-next").textContent =
+        (introIndex === INTRO_SCENES.length - 1) ? "⚔️ バトル開始！" : "▶ 次へ進む";
+    }
+
+    document.getElementById("btn-intro-next").addEventListener("click", () => {
+      introIndex++;
+      if (introIndex >= INTRO_SCENES.length) {
+        startBattle();
+      } else {
+        renderIntroScene();
+      }
+    });
+
+    document.getElementById("btn-intro-skip").addEventListener("click", startBattle);
+
+    /* =========================================================
+       フェーズ2：120秒タイピングバトル制御
+       ========================================================= */
+    function buildKeyboard() {
+      const kb = document.getElementById("keyboard");
+      kb.innerHTML = "";
+      KB_LAYOUT.forEach(row => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "kb-row";
+        row.forEach(k => {
+          const cap = document.createElement("div");
+          cap.className = "key-cap";
+          if (k === "f" || k === "j") cap.classList.add("home-key");
+          cap.dataset.key = k;
+          cap.textContent = k.toUpperCase();
+          rowDiv.appendChild(cap);
+        });
+        kb.appendChild(rowDiv);
+      });
+    }
+
+    function highlightNextKey() {
+      document.querySelectorAll(".key-cap").forEach(el => el.classList.remove("active-key"));
+      if (!currentWord || charIndex >= currentWord.roma.length) return;
+      const nextChar = currentWord.roma[charIndex].toLowerCase();
+      const targetCap = document.querySelector(`.key-cap[data-key="${nextChar}"]`);
+      if (targetCap) targetCap.classList.add("active-key");
+    }
+
+    function startBattle() {
+      const introVideo = document.getElementById("intro-video");
+      introVideo.pause();
+
+      document.getElementById("screen-intro").classList.add("hidden");
+      document.getElementById("screen-ending").classList.add("hidden");
+      document.getElementById("screen-battle").classList.remove("hidden");
+
+      timeLeft = BATTLE_TIME_LIMIT;
+      enemyHp = MAX_ENEMY_HP;
+      spGauge = 0;
+      isBattleActive = true;
+
+      wordPool = [...BATTLE_WORDS];
+      shuffleArray(wordPool);
+
+      buildKeyboard();
+      updateBattleUI();
+      nextWord();
+      focusInput();
+
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateBattleUI();
+        if (timeLeft <= 0) {
+          endBattle(false); // タイムアップ（失敗分岐）
+        }
+      }, 1000);
+    }
+
+    function nextWord() {
+      if (wordPool.length === 0) {
+        wordPool = [...BATTLE_WORDS];
+        shuffleArray(wordPool);
+      }
+      currentWord = wordPool.pop();
+      charIndex = 0;
+      renderWord();
+      highlightNextKey();
+    }
+
+    function renderWord() {
+      document.getElementById("word-jp").textContent = currentWord.jp;
+      const roma = currentWord.roma;
+      const done = roma.slice(0, charIndex);
+      const next = roma[charIndex] || "";
+      const todo = roma.slice(charIndex + 1);
+      document.getElementById("word-roma").innerHTML =
+        `<span class="roma-done">${done}</span><span class="roma-next">${next}</span><span class="roma-todo">${todo}</span>`;
+    }
+
+    function updateBattleUI() {
+      const timerEl = document.getElementById("battle-timer");
+      timerEl.textContent = timeLeft;
+      if (timeLeft <= 20) timerEl.classList.add("danger");
+      else timerEl.classList.remove("danger");
+
+      const hpVal = Math.max(0, enemyHp);
+      document.getElementById("enemy-hp-text").textContent = hpVal;
+      document.getElementById("enemy-hp-bar").style.width = `${(hpVal / MAX_ENEMY_HP) * 100}%`;
+
+      document.getElementById("sp-text").textContent = Math.min(100, spGauge);
+      document.getElementById("sp-bar").style.width = `${Math.min(100, spGauge)}%`;
+    }
+
+    function triggerStrongKeyPress() {
+      AudioHelper.play("finish");
+      spGauge = 0;
+      enemyHp = Math.max(0, enemyHp - 35); // 必殺技で大ダメージ！
+
+      const overlay = document.getElementById("finisher-overlay");
+      overlay.classList.remove("hidden");
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+        updateBattleUI();
+        if (enemyHp <= 0) {
+          endBattle(true);
+        }
+      }, 1100);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (!isBattleActive) return;
+      if (e.key === "Tab" || e.key === "Escape") return;
+
+      const typedChar = AudioHelper.getChar(e);
+      if (!typedChar) return;
+      e.preventDefault();
+
+      const expectedChar = currentWord.roma[charIndex].toLowerCase();
+      if (typedChar === expectedChar) {
+        AudioHelper.play("type");
+        charIndex++;
+        spGauge = Math.min(100, spGauge + 4);
+
+        if (charIndex >= currentWord.roma.length) {
+          // 単語撃破で通常ダメージ
+          AudioHelper.play("clear");
+          enemyHp = Math.max(0, enemyHp - 8);
+          updateBattleUI();
+
+          if (enemyHp <= 0) {
+            endBattle(true);
+            return;
+          }
+          if (spGauge >= 100) {
+            triggerStrongKeyPress();
+          }
+          nextWord();
+        } else {
+          renderWord();
+          highlightNextKey();
+          updateBattleUI();
+        }
+      } else {
+        AudioHelper.play("miss");
+        const stage = document.getElementById("word-stage");
+        stage.classList.remove("shake");
+        void stage.offsetWidth;
+        stage.classList.add("shake");
+      }
+    });
+
+    /* =========================================================
+       フェーズ3：成功・失敗の分岐ムービー制御
+       ========================================================= */
+    function endBattle(isWin) {
+      clearInterval(timerId);
+      isBattleActive = false;
+
+      document.getElementById("screen-battle").classList.add("hidden");
+      document.getElementById("screen-ending").classList.remove("hidden");
+
+      const badge = document.getElementById("ending-badge");
+      const video = document.getElementById("ending-video");
+      const novel = document.getElementById("ending-novel");
+
+      // ボタン初期化
+      document.getElementById("btn-ending-next").classList.remove("hidden");
+      document.getElementById("btn-retry").classList.add("hidden");
+      document.getElementById("btn-to-practice").classList.add("hidden");
+      document.getElementById("btn-to-home").classList.add("hidden");
+
+      if (isWin) {
+        AudioHelper.play("finish");
+        badge.textContent = "STAGE CLEAR!（第1章突破）";
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.saveClear) {
+          ShunchaSystem.saveClear("sec01");
+        } else {
+          try {
+            const d = JSON.parse(localStorage.getItem("shunchaman_progress") || "{}");
+            d.sec01 = true;
+            localStorage.setItem("shunchaman_progress", JSON.stringify(d));
+          } catch (e) {}
+        }
+        endingScenes = WIN_SCENES;
+        video.src = "assets/videos/sec01_win.mp4";
+      } else {
+        AudioHelper.play("miss");
+        badge.textContent = "TIME UP...（ミッション失敗）";
+        endingScenes = LOSE_SCENES;
+        video.src = "assets/videos/sec01_lose.mp4";
+      }
+
+      endingIndex = 0;
+
+      video.onloadeddata = () => {
+        novel.classList.add("hidden");
+        video.classList.remove("hidden");
+        video.play().catch(() => {});
+        document.getElementById("btn-ending-next").classList.add("hidden");
+        showEndingActions(isWin);
+      };
+
+      video.onerror = () => {
+        video.classList.add("hidden");
+        novel.classList.remove("hidden");
+        renderEndingScene(isWin);
+      };
+    }
+
+    function renderEndingScene(isWin) {
+      const s = endingScenes[endingIndex];
+      document.getElementById("ending-visual").textContent = s.visual;
+      const spEl = document.getElementById("ending-speaker");
+      spEl.textContent = s.speaker;
+      spEl.className = s.isEnemy ? "story-speaker enemy" : "story-speaker";
+      document.getElementById("ending-text").textContent = s.text;
+
+      if (endingIndex >= endingScenes.length - 1) {
+        document.getElementById("btn-ending-next").classList.add("hidden");
+        showEndingActions(isWin);
+      }
+    }
+
+    function showEndingActions(isWin) {
+      document.getElementById("btn-retry").classList.remove("hidden");
+      document.getElementById("btn-to-home").classList.remove("hidden");
+      if (!isWin) {
+        document.getElementById("btn-to-practice").classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("btn-ending-next").addEventListener("click", () => {
+      endingIndex++;
+      const isWin = (enemyHp <= 0);
+      renderEndingScene(isWin);
+    });
+
+    document.getElementById("btn-retry").addEventListener("click", () => {
+      document.getElementById("ending-video").pause();
+      startBattle();
+    });
+
+    // フォーカス＆サウンド管理
+    const hiddenInput = document.getElementById("hidden-input");
+    const focusBadge = document.getElementById("focus-badge");
+
+    function focusInput() {
+      hiddenInput.focus();
+    }
+
+    hiddenInput.addEventListener("focus", () => {
+      focusBadge.textContent = "KEY READY";
+      focusBadge.className = "badge badge-ready";
+    });
+
+    hiddenInput.addEventListener("blur", () => {
+      focusBadge.textContent = "画面をクリック！";
+      focusBadge.className = "badge badge-warn";
+    });
+
+    document.getElementById("mute-btn").addEventListener("click", function () {
+      AudioHelper.isMuted = !AudioHelper.isMuted;
+      this.textContent = AudioHelper.isMuted ? "🔇 サウンドOFF" : "🔊 サウンドON";
+    });
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    document.getElementById("main-container").addEventListener("click", focusInput);
+    window.addEventListener("load", () => {
+      initIntro();
+      focusInput();
+    });
+  </script>
+</body>
+</html>
