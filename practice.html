@@ -231,7 +231,7 @@
     <div class="header-controls">
       <span id="focus-badge" class="badge badge-ready">KEY READY</span>
       <button id="mute-btn" class="btn btn-sub" onclick="ShunchaSystem.toggleMute(this)">🔊 サウンドON</button>
-      <a href="index.html" class="btn btn-sub">🏠 ホームへ</a>
+      <a href="index.html?menu=1" class="btn btn-sub">🏠 ホームへ</a>
     </div>
   </header>
 
@@ -334,7 +334,7 @@
       <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
         <button class="btn" onclick="retrySameCourse()">🔄 同じコースでもう一度（5分間）</button>
         <button class="btn btn-sub" onclick="backToSelect()">📋 コース選択にもどる</button>
-        <a href="index.html" class="btn btn-sub">🏠 ホームへもどる</a>
+        <a href="index.html?menu=1" class="btn btn-sub">🏠 ホームへもどる</a>
       </div>
     </section>
   </main>
@@ -416,6 +416,9 @@
     // トレーニング開始
     function startTraining(course) {
       ShunchaSystem.initAudio();
+      if (ShunchaSystem.startGameBGM) {
+        ShunchaSystem.startGameBGM();
+      }
       currentCourse = course;
       wordPool = [...WORD_LISTS[course]];
       shuffleArray(wordPool);
@@ -453,6 +456,9 @@
     function backToSelect() {
       clearInterval(timerId);
       isPlaying = false;
+      if (ShunchaSystem.stopBGM) {
+        ShunchaSystem.stopBGM();
+      }
       document.getElementById("screen-play").classList.add("hidden");
       document.getElementById("screen-result").classList.add("hidden");
       document.getElementById("screen-select").classList.remove("hidden");
@@ -539,6 +545,9 @@
     function finishTraining() {
       clearInterval(timerId);
       isPlaying = false;
+      if (ShunchaSystem.stopBGM) {
+        ShunchaSystem.stopBGM();
+      }
       ShunchaSystem.playSE("finish");
 
       const elapsed = Math.max(1, TIME_LIMIT - timeLeft);
