@@ -6,9 +6,6 @@
   <title>第1章：vs スペース魔人 | 情報戦隊シュンチャマン</title>
   <link rel="stylesheet" href="css/common.css" />
   <style>
-    /* =========================================================
-       共通保険スタイル ＆ 第1章バトル専用スタイル
-       ========================================================= */
     :root {
       --bg-dark: #0d0914;
       --bg-panel: #1a1226;
@@ -20,7 +17,6 @@
       --danger-red: #ff3b3b;
       --text-main: #ffffff;
       --text-muted: #b8a9c9;
-      --border-color: rgba(255, 42, 133, 0.4);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -90,9 +86,7 @@
     .badge-ready { background: rgba(0,240,255,0.15); border: 1px solid var(--cyan-accent); color: var(--cyan-accent); }
     .badge-warn { background: rgba(255,230,0,0.2); border: 1px solid var(--yellow-accent); color: var(--yellow-accent); }
 
-    /* =========================================================
-       ムービー・カットシーン演出エリア
-       ========================================================= */
+    /* ムービー・カットシーン演出エリア */
     .cinema-box {
       background: #09060e;
       border: 2px solid var(--pink-main);
@@ -170,14 +164,8 @@
       gap: 8px;
     }
 
-    /* =========================================================
-       バトルステージUI
-       ========================================================= */
-    .battle-layout {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    /* バトルステージUI */
+    .battle-layout { display: flex; flex-direction: column; gap: 12px; }
     .battle-arena {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -190,16 +178,8 @@
       position: relative;
       overflow: hidden;
     }
-    .fighter-card {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .fighter-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .fighter-card { display: flex; flex-direction: column; gap: 6px; }
+    .fighter-header { display: flex; align-items: center; gap: 10px; }
     .fighter-avatar {
       width: 56px;
       height: 56px;
@@ -213,18 +193,9 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-    .fighter-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .fighter-avatar.enemy-avatar {
-      border-color: #a855f7;
-    }
-    .fighter-name {
-      font-weight: 900;
-      font-size: 1.05rem;
-    }
+    .fighter-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .fighter-avatar.enemy-avatar { border-color: #a855f7; }
+    .fighter-name { font-weight: 900; font-size: 1.05rem; }
     .bar-wrap {
       width: 100%;
       height: 14px;
@@ -233,18 +204,9 @@
       border: 1px solid #4e3869;
       overflow: hidden;
     }
-    .bar-fill {
-      height: 100%;
-      transition: width 0.25s ease-out;
-    }
-    .sp-fill {
-      background: linear-gradient(90deg, #ff2a85, #ffe600);
-      width: 0%;
-    }
-    .hp-fill {
-      background: linear-gradient(90deg, #9333ea, #ef4444);
-      width: 100%;
-    }
+    .bar-fill { height: 100%; transition: width 0.25s ease-out; }
+    .sp-fill { background: linear-gradient(90deg, #ff2a85, #ffe600); width: 0%; }
+    .hp-fill { background: linear-gradient(90deg, #9333ea, #ef4444); width: 100%; }
     .timer-center {
       text-align: center;
       background: #0d0817;
@@ -258,7 +220,6 @@
     .timer-num { font-size: 1.7rem; font-weight: 900; color: var(--cyan-accent); }
     .timer-num.danger { color: var(--danger-red); animation: pulse 0.7s infinite; }
 
-    /* ミス時ペナルティ表示 */
     .penalty-pop {
       position: absolute;
       top: -10px;
@@ -269,7 +230,6 @@
       font-weight: 900;
       padding: 2px 8px;
       border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
       animation: popUp 0.6s ease-out forwards;
       pointer-events: none;
     }
@@ -278,7 +238,6 @@
       100% { transform: translateY(-14px) scale(1.1); opacity: 0; }
     }
 
-    /* お題表示 */
     .word-stage {
       text-align: center;
       padding: 20px 14px;
@@ -295,18 +254,30 @@
       font-weight: 900;
       color: var(--yellow-accent);
     }
-    .word-jp { font-size: 1.75rem; font-weight: 900; margin-bottom: 8px; }
+    .roma-mode-badge {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--cyan-accent);
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .word-jp { font-size: 1.75rem; font-weight: 900; margin-bottom: 8px; margin-top: 6px; }
     .word-roma {
       font-family: "Consolas", "Monaco", monospace;
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       font-weight: bold;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
+      word-break: break-all;
     }
     .roma-done { color: var(--pink-light); }
     .roma-next { color: var(--yellow-accent); text-decoration: underline; text-underline-offset: 6px; }
     .roma-todo { color: #7d6b94; }
 
-    /* 必殺技カットイン演出 */
     .finisher-overlay {
       position: fixed;
       inset: 0;
@@ -319,26 +290,13 @@
       text-align: center;
       animation: flashIn 0.2s ease-out;
     }
-    .finisher-title {
-      font-size: 3rem;
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 4px 20px #000;
-      letter-spacing: 0.08em;
-    }
-    .finisher-sub {
-      font-size: 1.3rem;
-      font-weight: bold;
-      color: var(--yellow-accent);
-      margin-top: 8px;
-      text-shadow: 0 2px 10px #000;
-    }
+    .finisher-title { font-size: 3rem; font-weight: 900; color: #fff; text-shadow: 0 4px 20px #000; }
+    .finisher-sub { font-size: 1.3rem; font-weight: bold; color: var(--yellow-accent); margin-top: 8px; }
     @keyframes flashIn {
       0% { transform: scale(1.2); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
 
-    /* キーボードガイド */
     .keyboard {
       display: flex;
       flex-direction: column;
@@ -406,9 +364,7 @@
   </header>
 
   <main class="container" id="main-container">
-    <!-- =====================================================
-         1. 開幕ムービー（イントロカットシーン）
-         ===================================================== -->
+    <!-- 1. 開幕ムービー -->
     <section id="screen-intro" class="cinema-box">
       <div class="cinema-screen" id="intro-screen-area">
         <video id="intro-video" class="hidden" playsinline webkit-playsinline controls preload="metadata"></video>
@@ -431,12 +387,9 @@
       </div>
     </section>
 
-    <!-- =====================================================
-         2. バトルステージ（120秒タイピング・敵HP300）
-         ===================================================== -->
+    <!-- 2. バトルステージ -->
     <section id="screen-battle" class="battle-layout hidden">
       <div class="battle-arena" id="battle-arena">
-        <!-- 味方：シュンチャマン -->
         <div class="fighter-card">
           <div class="fighter-header">
             <div class="fighter-avatar">
@@ -450,13 +403,11 @@
           <div class="bar-wrap"><div id="sp-bar" class="bar-fill sp-fill"></div></div>
         </div>
 
-        <!-- 制限時間 120秒 -->
         <div class="timer-center" id="timer-box">
           <div class="timer-label">のこり時間</div>
           <div id="battle-timer" class="timer-num">120</div>
         </div>
 
-        <!-- 敵：スペース魔人（HP 300） -->
         <div class="fighter-card">
           <div class="fighter-header" style="justify-content: flex-end; text-align: right;">
             <div>
@@ -471,23 +422,20 @@
         </div>
       </div>
 
-      <!-- お題ワード -->
       <div id="word-stage" class="word-stage">
+        <div class="roma-mode-badge">マルチローマ字対応（si/shi・ti/chi・tu/tsu・nn等OK）</div>
         <div id="combo-badge" class="combo-badge">0 COMBO</div>
         <div id="word-jp" class="word-jp">準備中...</div>
         <div id="word-roma" class="word-roma"></div>
       </div>
 
-      <!-- ビジュアルキーボード -->
       <div id="keyboard" class="keyboard"></div>
       <div style="text-align: center; font-size: 0.82rem; color: var(--text-muted);">
-        ※タイプミスするとスペース魔人の妨害で<strong>残り時間が -2秒 減少</strong>！焦らず正確に撃ち込もう！
+        ※タイプミスするとスペース魔人の妨害で<strong>残り時間が -2秒 減少</strong>！普段通りのローマ字入力でOK！
       </div>
     </section>
 
-    <!-- =====================================================
-         3. 終了分岐ムービー（勝利オチ / 敗北ルート）
-         ===================================================== -->
+    <!-- 3. 終了分岐ムービー -->
     <section id="screen-ending" class="cinema-box hidden">
       <div class="cinema-screen">
         <video id="ending-video" class="hidden" playsinline webkit-playsinline controls preload="metadata"></video>
@@ -512,7 +460,6 @@
     </section>
   </main>
 
-  <!-- 必殺技カットイン -->
   <div id="finisher-overlay" class="finisher-overlay hidden">
     <div style="font-size: 4rem;">⌨️⚡💥</div>
     <div class="finisher-title">ストロングキープレス！！</div>
@@ -524,13 +471,95 @@
   <script src="js/words.js"></script>
   <script src="js/common.js"></script>
   <script>
-    /* =========================================================
-       第1章：vs スペース魔人 バトルロジック（HP300・ミス-2秒仕様）
-       ========================================================= */
-    const BATTLE_TIME_LIMIT = 120; // 制限時間120秒
-    const MAX_ENEMY_HP = 300;      // 敵HP300（手応えアップ！）
-    const MISS_TIME_PENALTY = 2;   // ミス時の時間減少（2秒）
+    const BATTLE_TIME_LIMIT = 120;
+    const MAX_ENEMY_HP = 300;
+    const MISS_TIME_PENALTY = 2;
     const VIDEO_CACHE_VER = "?v=4";
+
+    /* js/words.js の WORD_LISTS.sec01（50問）から自動取得 */
+    const BATTLE_WORDS = (typeof WORD_LISTS !== "undefined" && Array.isArray(WORD_LISTS.sec01) && WORD_LISTS.sec01.length > 0)
+      ? WORD_LISTS.sec01
+      : [
+          { jp: "スペースキー", roma: "supe-suki-" },
+          { jp: "ストロングキープレス", roma: "sutoronguki-puresu" }
+        ];
+
+    /* =========================================================
+       多様なローマ字入力パターン自動展開エンジン
+       （si/shi, ti/chi, tu/tsu, hu/fu, zi/ji, sya/sha, tya/cha, zya/ja, nn/n, 促音など対応）
+       ========================================================= */
+    function buildRomaVariants(baseRoma) {
+      const s = baseRoma.toLowerCase();
+      // 長い音節から順にトークン分解して候補配列を作る
+      const rules = [
+        // 拗音（しゃ・ちゃ・じゃ・ふぁ・てぃ等）
+        { pat: /^sh([auo])/, opts: (m) => [`sh${m[1]}`, `sy${m[1]}`, `sixy${m[1]}`, `shixy${m[1]}`] },
+        { pat: /^sy([auo])/, opts: (m) => [`sy${m[1]}`, `sh${m[1]}`, `sixy${m[1]}`, `shixy${m[1]}`] },
+        { pat: /^ch([auo])/, opts: (m) => [`ch${m[1]}`, `ty${m[1]}`, `cy${m[1]}`, `tixy${m[1]}`, `chixy${m[1]}`] },
+        { pat: /^ty([auo])/, opts: (m) => [`ty${m[1]}`, `ch${m[1]}`, `cy${m[1]}`, `tixy${m[1]}`, `chixy${m[1]}`] },
+        { pat: /^j([auo])/,  opts: (m) => [`j${m[1]}`, `zy${m[1]}`, `jy${m[1]}`, `zixy${m[1]}`, `jixy${m[1]}`] },
+        { pat: /^zy([auo])/, opts: (m) => [`zy${m[1]}`, `j${m[1]}`, `jy${m[1]}`, `zixy${m[1]}`, `jixy${m[1]}`] },
+        { pat: /^f([aieo])/, opts: (m) => [`f${m[1]}`, `hux${m[1]}`, `fux${m[1]}`] },
+        { pat: /^ti/,        opts: () => ["ti", "chi", "texi", "thi"] },
+        // 促音（っ＋子音：kk, ss, tt, pp, cc, gg, zz, dd, bb）
+        { pat: /^cch/,       opts: () => ["cch", "tch", "tt", "ltuch", "xtuch", "ltuty", "xtuty"] },
+        { pat: /^ssh/,       opts: () => ["ssh", "ssy", "ltush", "xtush", "ltusy", "xtusy"] },
+        { pat: /^([kstpgzdb])\1/, opts: (m) => {
+          const c = m[1];
+          return [`${c}${c}`, `ltu${c}`, `xtu${c}`, `ltsu${c}`];
+        }},
+        // 濁音・清音の訓令式/ヘボン式ゆれ
+        { pat: /^shi/,       opts: () => ["shi", "si", "ci"] },
+        { pat: /^si/,        opts: () => ["si", "shi", "ci"] },
+        { pat: /^chi/,       opts: () => ["chi", "ti"] },
+        { pat: /^tsu/,       opts: () => ["tsu", "tu"] },
+        { pat: /^tu/,        opts: () => ["tu", "tsu"] },
+        { pat: /^fu/,        opts: () => ["fu", "hu"] },
+        { pat: /^hu/,        opts: () => ["hu", "fu"] },
+        { pat: /^ji/,        opts: () => ["ji", "zi"] },
+        { pat: /^zi/,        opts: () => ["zi", "ji"] },
+        { pat: /^zu/,        opts: () => ["zu", "du"] },
+        { pat: /^ja/,        opts: () => ["ja", "zya", "jya"] },
+        { pat: /^ju/,        opts: () => ["ju", "zyu", "jyu"] },
+        { pat: /^jo/,        opts: () => ["jo", "zyo", "jyo"] },
+        // 「ん」の判定（後ろが母音・y・n・末尾なら nn 必須、それ以外は n でも nn でもOK）
+        { pat: /^nn/,        opts: () => ["nn", "xn"] },
+        { pat: /^n(?![aiueoyn])/, opts: () => ["n", "nn", "xn"] }
+      ];
+
+      let variants = [""];
+      let idx = 0;
+
+      while (idx < s.length) {
+        const sub = s.slice(idx);
+        let matched = false;
+
+        for (const r of rules) {
+          const m = sub.match(r.pat);
+          if (m) {
+            const choices = r.opts(m);
+            const nextVariants = [];
+            for (const v of variants) {
+              for (const ch of choices) {
+                nextVariants.push(v + ch);
+              }
+            }
+            // 組み合わせ爆発防止のため最大64パターンに制限
+            variants = nextVariants.slice(0, 64);
+            idx += m[0].length;
+            matched = true;
+            break;
+          }
+        }
+
+        if (!matched) {
+          const ch = s[idx];
+          variants = variants.map(v => v + ch);
+          idx++;
+        }
+      }
+      return Array.from(new Set(variants));
+    }
 
     const INTRO_SCENES = [
       {
@@ -589,30 +618,6 @@
       }
     ];
 
-    // 打ちごたえのあるバトルワード集
-    const BATTLE_WORDS = [
-      { jp: "スペースキー", roma: "supe-suki-" },
-      { jp: "ホームポジション", roma: "ho-mupojishon" },
-      { jp: "ローマ字入力", roma: "ro-majinyuuryoku" },
-      { jp: "バックスペース", roma: "bakkusupe-su" },
-      { jp: "情報社会（じょうほうしゃかい）", roma: "jouhoushakai" },
-      { jp: "アルゴリズム", roma: "arugorizumu" },
-      { jp: "プログラミング", roma: "puroguramingu" },
-      { jp: "セキュリティ", roma: "sekyuriti" },
-      { jp: "ワンタイムパスワード", roma: "wantaimupasuwa-do" },
-      { jp: "スクリーンショット", roma: "sukuri-nshotto" },
-      { jp: "コピーアンドペースト", roma: "kopi-andope-suto" },
-      { jp: "ショートカットキー", roma: "sho-tokattoki-" },
-      { jp: "うえおぱっど", roma: "ueopaddo" },
-      { jp: "シュンチャマン", roma: "shunchaman" },
-      { jp: "ダウンロード", roma: "daunro-do" },
-      { jp: "インターネット", roma: "inta-netto" },
-      { jp: "フィッシング詐欺", roma: "fisshingusagi" },
-      { jp: "二段階認証", roma: "nidankaininshou" },
-      { jp: "情報モラル", roma: "jouhoumoraru" },
-      { jp: "ストロングキープレス", roma: "sutoronguki-puresu" }
-    ];
-
     const AudioHelper = {
       isMuted: false,
       ctx: null,
@@ -653,7 +658,6 @@
     let introIndex = 0;
     let endingScenes = [];
     let endingIndex = 0;
-
     let timeLeft = BATTLE_TIME_LIMIT;
     let enemyHp = MAX_ENEMY_HP;
     let spGauge = 0;
@@ -663,7 +667,9 @@
 
     let wordPool = [];
     let currentWord = null;
-    let charIndex = 0;
+    let activeVariants = [];
+    let typedSoFar = "";
+    let displayRoma = "";
 
     const KB_LAYOUT = [
       ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"],
@@ -672,7 +678,7 @@
       ["z", "x", "c", "v", "b", "n", "m"]
     ];
 
-    /* 動画プレイヤーのセットアップ（iPad Safariブロック対策込み） */
+    /* 動画プレイヤーのセットアップ */
     function setupVideoPlayer(videoEl, tapOverlayEl, novelEl, srcUrl, onComplete) {
       novelEl.classList.add("hidden");
       tapOverlayEl.classList.add("hidden");
@@ -709,9 +715,6 @@
       };
     }
 
-    /* =========================================================
-       フェーズ1：開幕ムービー制御
-       ========================================================= */
     function initIntro() {
       const video = document.getElementById("intro-video");
       const tapOverlay = document.getElementById("intro-tap-play");
@@ -738,18 +741,12 @@
 
     document.getElementById("btn-intro-next").addEventListener("click", () => {
       introIndex++;
-      if (introIndex >= INTRO_SCENES.length) {
-        startBattle();
-      } else {
-        renderIntroScene();
-      }
+      if (introIndex >= INTRO_SCENES.length) startBattle();
+      else renderIntroScene();
     });
 
     document.getElementById("btn-intro-skip").addEventListener("click", startBattle);
 
-    /* =========================================================
-       フェーズ2：120秒タイピングバトル制御
-       ========================================================= */
     function buildKeyboard() {
       const kb = document.getElementById("keyboard");
       kb.innerHTML = "";
@@ -770,8 +767,8 @@
 
     function highlightNextKey() {
       document.querySelectorAll(".key-cap").forEach(el => el.classList.remove("active-key"));
-      if (!currentWord || charIndex >= currentWord.roma.length) return;
-      const nextChar = currentWord.roma[charIndex].toLowerCase();
+      if (!displayRoma || typedSoFar.length >= displayRoma.length) return;
+      const nextChar = displayRoma[typedSoFar.length].toLowerCase();
       const targetCap = document.querySelector(`.key-cap[data-key="${nextChar}"]`);
       if (targetCap) targetCap.classList.add("active-key");
     }
@@ -802,9 +799,7 @@
       timerId = setInterval(() => {
         timeLeft--;
         updateBattleUI();
-        if (timeLeft <= 0) {
-          endBattle(false);
-        }
+        if (timeLeft <= 0) endBattle(false);
       }, 1000);
     }
 
@@ -814,17 +809,19 @@
         shuffleArray(wordPool);
       }
       currentWord = wordPool.pop();
-      charIndex = 0;
+      typedSoFar = "";
+      activeVariants = buildRomaVariants(currentWord.roma);
+      displayRoma = activeVariants[0] || currentWord.roma.toLowerCase();
       renderWord();
       highlightNextKey();
     }
 
     function renderWord() {
       document.getElementById("word-jp").textContent = currentWord.jp;
-      const roma = currentWord.roma;
-      const done = roma.slice(0, charIndex);
-      const next = roma[charIndex] || "";
-      const todo = roma.slice(charIndex + 1);
+      const len = typedSoFar.length;
+      const done = displayRoma.slice(0, len);
+      const next = displayRoma[len] || "";
+      const todo = displayRoma.slice(len + 1);
       document.getElementById("word-roma").innerHTML =
         `<span class="roma-done">${done}</span><span class="roma-next">${next}</span><span class="roma-todo">${todo}</span>`;
     }
@@ -856,16 +853,14 @@
     function triggerStrongKeyPress() {
       AudioHelper.play("finish");
       spGauge = 0;
-      enemyHp = Math.max(0, enemyHp - 45); // 必殺技で45ダメージ！
+      enemyHp = Math.max(0, enemyHp - 45);
 
       const overlay = document.getElementById("finisher-overlay");
       overlay.classList.remove("hidden");
       setTimeout(() => {
         overlay.classList.add("hidden");
         updateBattleUI();
-        if (enemyHp <= 0) {
-          endBattle(true);
-        }
+        if (enemyHp <= 0) endBattle(true);
       }, 1050);
     }
 
@@ -877,17 +872,22 @@
       if (!typedChar) return;
       e.preventDefault();
 
-      const expectedChar = currentWord.roma[charIndex].toLowerCase();
-      if (typedChar === expectedChar) {
-        AudioHelper.play("type");
-        charIndex++;
-        combo++;
-        spGauge = Math.min(100, spGauge + 3); // 約34打鍵で必殺技発動
+      const candidate = typedSoFar + typedChar;
+      const matching = activeVariants.filter(v => v.startsWith(candidate));
 
-        if (charIndex >= currentWord.roma.length) {
-          // 単語撃破ダメージ（文字数に応じたダメージ：12〜18程度）
+      if (matching.length > 0) {
+        AudioHelper.play("type");
+        typedSoFar = candidate;
+        activeVariants = matching;
+        // プレイヤーが選んだ打ち方に合わせて画面ガイド表記をリアルタイム更新
+        displayRoma = activeVariants[0];
+        combo++;
+        spGauge = Math.min(100, spGauge + 3);
+
+        // いずれかのローマ字候補と完全一致したら単語撃破！
+        if (activeVariants.includes(typedSoFar)) {
           AudioHelper.play("clear");
-          const dmg = Math.max(12, currentWord.roma.length);
+          const dmg = Math.max(12, typedSoFar.length);
           enemyHp = Math.max(0, enemyHp - dmg);
           updateBattleUI();
 
@@ -895,9 +895,7 @@
             endBattle(true);
             return;
           }
-          if (spGauge >= 100) {
-            triggerStrongKeyPress();
-          }
+          if (spGauge >= 100) triggerStrongKeyPress();
           nextWord();
         } else {
           renderWord();
@@ -905,7 +903,6 @@
           updateBattleUI();
         }
       } else {
-        // ミス時のペナルティ（時間 -2秒 ＆ コンボリセット）
         AudioHelper.play("miss");
         combo = 0;
         timeLeft = Math.max(0, timeLeft - MISS_TIME_PENALTY);
@@ -917,15 +914,10 @@
         void stage.offsetWidth;
         stage.classList.add("shake");
 
-        if (timeLeft <= 0) {
-          endBattle(false);
-        }
+        if (timeLeft <= 0) endBattle(false);
       }
     });
 
-    /* =========================================================
-       フェーズ3：成功・失敗の分岐ムービー制御
-       ========================================================= */
     function endBattle(isWin) {
       clearInterval(timerId);
       isBattleActive = false;
@@ -992,15 +984,12 @@
     function showEndingActions(isWin) {
       document.getElementById("btn-retry").classList.remove("hidden");
       document.getElementById("btn-to-home").classList.remove("hidden");
-      if (!isWin) {
-        document.getElementById("btn-to-practice").classList.remove("hidden");
-      }
+      if (!isWin) document.getElementById("btn-to-practice").classList.remove("hidden");
     }
 
     document.getElementById("btn-ending-next").addEventListener("click", () => {
       endingIndex++;
-      const isWin = (enemyHp <= 0);
-      renderEndingScene(isWin);
+      renderEndingScene(enemyHp <= 0);
     });
 
     document.getElementById("btn-retry").addEventListener("click", () => {
@@ -1011,15 +1000,11 @@
     const hiddenInput = document.getElementById("hidden-input");
     const focusBadge = document.getElementById("focus-badge");
 
-    function focusInput() {
-      hiddenInput.focus();
-    }
-
+    function focusInput() { hiddenInput.focus(); }
     hiddenInput.addEventListener("focus", () => {
       focusBadge.textContent = "KEY READY";
       focusBadge.className = "badge badge-ready";
     });
-
     hiddenInput.addEventListener("blur", () => {
       focusBadge.textContent = "画面をクリック！";
       focusBadge.className = "badge badge-warn";
