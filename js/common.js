@@ -1,5 +1,5 @@
 /* =========================================================
-   情報戦隊シュンチャマン 電脳バトルゲーム 共通JS（ゲーム中のみBGM再生対応）
+   情報戦隊シュンチャマン サイバーバトルゲーム 共通JS（必殺技時もBGM継続版）
    ========================================================= */
 
 const ShunchaSystem = {
@@ -9,7 +9,7 @@ const ShunchaSystem = {
   // BGM管理用
   bgmAudio: null,
   bgmStarted: false,
-  isPlayingGame: false, // ゲームプレイ中フラグ（選択画面・終了後はfalse）
+  isPlayingGame: false,
   currentTrackIndex: -1,
   bgmBarEl: null,
   bgmTitleEl: null,
@@ -234,9 +234,6 @@ const ShunchaSystem = {
       if (!this.isPlayingGame) {
         this.startGameBGM();
       }
-    } else if (type === "finish") {
-      // ゲーム終了ファンファーレ時はBGMを止める
-      this.stopBGM();
     }
 
     if (this.isMuted) return;
@@ -288,75 +285,4 @@ const ShunchaSystem = {
 
   // ミュート切り替え
   toggleMute(btnElement) {
-    this.isMuted = !this.isMuted;
-    if (btnElement) {
-      btnElement.textContent = this.isMuted ? "🔇 サウンドOFF" : "🔊 サウンドON";
-    }
-    if (this.bgmToggleBtnEl) {
-      this.bgmToggleBtnEl.textContent = this.isMuted ? "🔇 OFF" : "🔊 ON";
-    }
-    if (this.bgmAudio) {
-      if (this.isMuted) {
-        this.bgmAudio.pause();
-      } else if (this.isPlayingGame && this.bgmStarted) {
-        this.bgmAudio.play().catch(() => {});
-      }
-    }
-  },
-
-  // 物理キーコード（e.code）から半角英数字・ハイフンを取得（日本語IME対策）
-  getCharFromKeyEvent(e) {
-    if (e.code && e.code.startsWith("Key")) {
-      return e.code.slice(3).toLowerCase();
-    }
-    if (e.code && e.code.startsWith("Digit")) {
-      return e.code.slice(5);
-    }
-    if (e.code === "Minus" || e.key === "-" || e.key === "ー") {
-      return "-";
-    }
-    if (e.key && e.key.length === 1 && /^[a-zA-Z0-9-]$/.test(e.key)) {
-      return e.key.toLowerCase();
-    }
-    return null;
-  },
-
-  // クリア状態の保存・取得（今後の全10章でも共通使用）
-  saveClear(chapterId) {
-    try {
-      const data = JSON.parse(localStorage.getItem("shunchaman_progress") || "{}");
-      data[chapterId] = true;
-      localStorage.setItem("shunchaman_progress", JSON.stringify(data));
-    } catch (err) {
-      console.warn("Save failed:", err);
-    }
-  },
-
-  isCleared(chapterId) {
-    try {
-      const data = JSON.parse(localStorage.getItem("shunchaman_progress") || "{}");
-      return !!data[chapterId];
-    } catch (err) {
-      return false;
-    }
-  }
-};
-
-// バトル画面や道場で「スタート」系ボタンが押された瞬間にゲームBGMを開始し、「戻る/選択画面」系で停止する
-window.addEventListener("DOMContentLoaded", () => {
-  const path = window.location.pathname;
-  if (path.includes("sec") || path.includes("practice")) {
-    ShunchaSystem.initBGM();
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest("button, a");
-      if (!btn) return;
-      const text = (btn.textContent || "").trim();
-      const id = (btn.id || "").toLowerCase();
-      if (text.includes("スタート") || text.includes("開始") || text.includes("リトライ") || text.includes("もう一度") || id.includes("start") || id.includes("retry")) {
-        ShunchaSystem.startGameBGM();
-      } else if (text.includes("選択") || text.includes("戻る") || text.includes("トップ") || text.includes("ステージ")) {
-        ShunchaSystem.stopBGM();
-      }
-    });
-  }
-});
+    this.isMuted = !this.is
