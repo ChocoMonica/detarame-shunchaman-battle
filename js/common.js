@@ -1,5 +1,5 @@
 /* =========================================================
-   情報戦隊シュンチャマン 電脳バトルゲーム 共通JS（iPad濁点コード＆自動再生ロック解除対応）
+   情報戦隊シュンチャマン 電脳バトルゲーム 共通JS（重み付きランダムBGM対応）
    ========================================================= */
 
 const ShunchaSystem = {
@@ -19,22 +19,26 @@ const ShunchaSystem = {
   BGM_TRACKS: [
     {
       title: "リズムに乗ってタイピング (5分間)",
-      src: "assets/audio/リズムに乗ってタイピング (5分間).mp3",
+      src: "assets/audio/typing",
+      fallbackSrc: "assets/audio/typing.mp3",
       weight: 3
     },
     {
       title: "必殺のストロングキープレス",
-      src: "assets/audio/必殺のストロングキープレス.mp3",
+      src: "assets/audio/keypress",
+      fallbackSrc: "assets/audio/keypress.mp3",
       weight: 1
     },
     {
       title: "ゼロとイチの未来",
-      src: "assets/audio/ゼロとイチの未来 (超ハスキー×極キュート2).mp3",
+      src: "assets/audio/zeroichi",
+      fallbackSrc: "assets/audio/zeroichi.mp3",
       weight: 1
     },
     {
       title: "情報戦隊シュンチャマン 〜氷上のすべる男、教壇に立つ！〜",
-      src: "assets/audio/情報戦隊シュンチャマン 〜氷上のすべる男、教壇に立つ！〜 (平成初期アニソン風 Ver.1) (交換済み).mp3",
+      src: "assets/audio/shunchamanop",
+      fallbackSrc: "assets/audio/shunchamanop.mp3",
       weight: 1
     }
   ],
@@ -65,15 +69,15 @@ const ShunchaSystem = {
       this.playNextBGM();
     });
 
-    // iPad/Macアップロード特有の濁点分離（NFD）ファイル名へ自動フォールバック
+    // 万が一読み込みエラー時は拡張子付きへフォールバック
     this.bgmAudio.addEventListener("error", () => {
       const track = this.BGM_TRACKS[this.currentTrackIndex];
       if (!track) return;
 
-      if (!this.bgmAudio.dataset.triedNFD) {
-        this.bgmAudio.dataset.triedNFD = "1";
-        this.bgmAudio.src = encodeURI(track.src.normalize("NFD"));
-        if (!this.isMuted) {
+      if (track.fallbackSrc && !this.bgmAudio.dataset.triedFallback) {
+        this.bgmAudio.dataset.triedFallback = "1";
+        this.bgmAudio.src = track.fallbackSrc;
+        if (!this.isMuted && this.bgmStarted) {
           this.bgmAudio.play().catch(() => {});
         }
       } else if (this.bgmTitleEl) {
@@ -90,7 +94,6 @@ const ShunchaSystem = {
     if (this.bgmUnlocked || !this.bgmAudio) return;
     this.bgmUnlocked = true;
 
-    // まだ再生前なら、タップの瞬間に曲をセットして再生待機状態にする
     if (!this.bgmStarted) {
       this.pickRandomTrack();
       this.bgmAudio.play().then(() => {
@@ -208,24 +211,8 @@ const ShunchaSystem = {
 
     this.currentTrackIndex = nextIndex;
     const track = this.BGM_TRACKS[nextIndex];
-    this.bgmAudio.dataset.triedNFD = "";
-    // iPadアップロード由来のため最初にNFDで試行し、失敗時はNFCにフォールバック
-    this.bgmAudio.src = encodeURI(track.src.normalize("NFD"));
-    this.bgmAudio.dataset.triedNFD = "1";
-
-    // NFDでも失敗した場合にNFCへ切り替えるためエラーハンドラを再確認
-    this.bgmAudio.onerror = () => {
-      if (!this.bgmAudio.dataset.triedNFC) {
-        this.bgmAudio.dataset.triedNFC = "1";
-        this.bgmAudio.src = encodeURI(track.src.normalize("NFC"));
-        if (!this.isMuted && this.bgmStarted) {
-          this.bgmAudio.play().catch(() => {});
-        }
-      } else if (this.bgmTitleEl) {
-        this.bgmTitleEl.textContent = "⚠️ 音源読込エラー";
-      }
-    };
-    this.bgmAudio.dataset.triedNFC = "";
+    this.bgmAudio.dataset.triedFallback = "";
+    this.bgmAudio.src = track.src;
 
     if (this.bgmTitleEl) {
       this.bgmTitleEl.textContent = `♪ ${track.title}`;
