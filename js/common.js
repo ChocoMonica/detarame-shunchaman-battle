@@ -1,5 +1,5 @@
 /* =========================================================
-   情報戦隊シュンチャマン 電脳バトルゲーム 共通JS（重み付きランダムBGM対応）
+   情報戦隊シュンチャマン 電脳バトルゲーム 共通JS（iPad濁点コード＆自動再生ロック解除対応）
    ========================================================= */
 
 const ShunchaSystem = {
@@ -9,6 +9,7 @@ const ShunchaSystem = {
   // BGM管理用
   bgmAudio: null,
   bgmStarted: false,
+  bgmUnlocked: false,
   currentTrackIndex: -1,
   bgmBarEl: null,
   bgmTitleEl: null,
@@ -34,7 +35,6 @@ const ShunchaSystem = {
     {
       title: "情報戦隊シュンチャマン 〜氷上のすべる男、教壇に立つ！〜",
       src: "assets/audio/情報戦隊シュンチャマン 〜氷上のすべる男、教壇に立つ！〜 (平成初期アニソン風 Ver.1) (交換済み).mp3",
-      fallbackSrc: "assets/audio/情報戦隊シュンチャマン 〜氷上のすべる男、教壇に立つ！〜 (平成初期アニソン風 Ver.1) (交換済み).mp3",
       weight: 1
     }
   ],
@@ -65,19 +65,43 @@ const ShunchaSystem = {
       this.playNextBGM();
     });
 
-    // Mac/iPad特有の濁点Unicode正規化（NFC/NFD）違いによる読み込み失敗を自動救済
+    // iPad/Macアップロード特有の濁点分離（NFD）ファイル名へ自動フォールバック
     this.bgmAudio.addEventListener("error", () => {
       const track = this.BGM_TRACKS[this.currentTrackIndex];
-      if (track && track.fallbackSrc && !this.bgmAudio.dataset.triedFallback) {
-        this.bgmAudio.dataset.triedFallback = "1";
-        this.bgmAudio.src = encodeURI(track.fallbackSrc);
+      if (!track) return;
+
+      if (!this.bgmAudio.dataset.triedNFD) {
+        this.bgmAudio.dataset.triedNFD = "1";
+        this.bgmAudio.src = encodeURI(track.src.normalize("NFD"));
         if (!this.isMuted) {
           this.bgmAudio.play().catch(() => {});
         }
+      } else if (this.bgmTitleEl) {
+        this.bgmTitleEl.textContent = "⚠️ 音源読込エラー";
       }
     });
 
     this.mountBGMBar();
+  },
+
+  // iPad Safari用：スタートボタン等の画面タップ時にBGM再生ロックを事前解除
+  unlockBGMOnTap() {
+    this.initBGM();
+    if (this.bgmUnlocked || !this.bgmAudio) return;
+    this.bgmUnlocked = true;
+
+    // まだ再生前なら、タップの瞬間に曲をセットして再生待機状態にする
+    if (!this.bgmStarted) {
+      this.pickRandomTrack();
+      this.bgmAudio.play().then(() => {
+        if (!this.bgmStarted) {
+          this.bgmAudio.pause();
+          this.bgmAudio.currentTime = 0;
+        }
+      }).catch(() => {
+        this.bgmUnlocked = false;
+      });
+    }
   },
 
   // 画面右下にBGMミニコントローラーを表示
@@ -161,12 +185,11 @@ const ShunchaSystem = {
     this.bgmToggleBtnEl = muteBtn;
   },
 
-  // 重み付きランダムで次のBGMを抽選・再生
-  playNextBGM() {
+  // 重み付きランダムで次の曲を選んでセット（まだ再生はしない）
+  pickRandomTrack() {
     this.initBGM();
     if (!this.bgmAudio || this.BGM_TRACKS.length === 0) return;
 
-    // 2曲以上ある場合は直前と同じ曲を連続させない
     const candidates = this.BGM_TRACKS
       .map((track, idx) => ({ track, idx }))
       .filter(item => this.BGM_TRACKS.length === 1 || item.idx !== this.currentTrackIndex);
@@ -185,15 +208,35 @@ const ShunchaSystem = {
 
     this.currentTrackIndex = nextIndex;
     const track = this.BGM_TRACKS[nextIndex];
-    this.bgmAudio.dataset.triedFallback = "";
-    this.bgmAudio.src = encodeURI(track.src);
-    this.bgmStarted = true;
+    this.bgmAudio.dataset.triedNFD = "";
+    // iPadアップロード由来のため最初にNFDで試行し、失敗時はNFCにフォールバック
+    this.bgmAudio.src = encodeURI(track.src.normalize("NFD"));
+    this.bgmAudio.dataset.triedNFD = "1";
+
+    // NFDでも失敗した場合にNFCへ切り替えるためエラーハンドラを再確認
+    this.bgmAudio.onerror = () => {
+      if (!this.bgmAudio.dataset.triedNFC) {
+        this.bgmAudio.dataset.triedNFC = "1";
+        this.bgmAudio.src = encodeURI(track.src.normalize("NFC"));
+        if (!this.isMuted && this.bgmStarted) {
+          this.bgmAudio.play().catch(() => {});
+        }
+      } else if (this.bgmTitleEl) {
+        this.bgmTitleEl.textContent = "⚠️ 音源読込エラー";
+      }
+    };
+    this.bgmAudio.dataset.triedNFC = "";
 
     if (this.bgmTitleEl) {
       this.bgmTitleEl.textContent = `♪ ${track.title}`;
     }
+  },
 
-    if (!this.isMuted) {
+  // 重み付きランダムで次のBGMを抽選・再生
+  playNextBGM() {
+    this.pickRandomTrack();
+    this.bgmStarted = true;
+    if (!this.isMuted && this.bgmAudio) {
       this.bgmAudio.play().catch(() => {});
     }
   },
@@ -202,8 +245,12 @@ const ShunchaSystem = {
   ensureBGMPlaying() {
     this.initBGM();
     if (!this.bgmStarted) {
-      this.playNextBGM();
-    } else if (!this.isMuted && this.bgmAudio && this.bgmAudio.paused) {
+      if (this.currentTrackIndex === -1) {
+        this.pickRandomTrack();
+      }
+      this.bgmStarted = true;
+    }
+    if (!this.isMuted && this.bgmAudio && this.bgmAudio.paused) {
       this.bgmAudio.play().catch(() => {});
     }
   },
@@ -233,7 +280,6 @@ const ShunchaSystem = {
     gain.connect(this.audioCtx.destination);
 
     if (type === "type") {
-      // 小気味よいタイプ音
       osc.type = "triangle";
       osc.frequency.setValueAtTime(680, now);
       osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
@@ -242,7 +288,6 @@ const ShunchaSystem = {
       osc.start(now);
       osc.stop(now + 0.05);
     } else if (type === "miss") {
-      // ミス音（低いブザー）
       osc.type = "sawtooth";
       osc.frequency.setValueAtTime(140, now);
       osc.frequency.linearRampToValueAtTime(100, now + 0.12);
@@ -251,21 +296,19 @@ const ShunchaSystem = {
       osc.start(now);
       osc.stop(now + 0.13);
     } else if (type === "clear") {
-      // 単語クリア音（ピロリン♪）
       osc.type = "sine";
-      osc.frequency.setValueAtTime(587.33, now);       // D5
-      osc.frequency.setValueAtTime(880, now + 0.06);    // A5
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.06);
       gain.gain.setValueAtTime(0.18, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
       osc.start(now);
       osc.stop(now + 0.19);
     } else if (type === "finish") {
-      // 5分終了ファンファーレ
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(523.25, now);        // C5
-      osc.frequency.setValueAtTime(659.25, now + 0.12); // E5
-      osc.frequency.setValueAtTime(783.99, now + 0.24); // G5
-      osc.frequency.setValueAtTime(1046.5, now + 0.36); // C6
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.12);
+      osc.frequency.setValueAtTime(783.99, now + 0.24);
+      osc.frequency.setValueAtTime(1046.5, now + 0.36);
       gain.gain.setValueAtTime(0.22, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
       osc.start(now);
@@ -329,10 +372,13 @@ const ShunchaSystem = {
   }
 };
 
-// バトル画面や5分間道場が開かれたら右下にBGMバーを準備
+// バトル画面や5分間道場が開かれたら右下にBGMバーを準備＆最初のタップで音声ロック解除
 window.addEventListener("DOMContentLoaded", () => {
   const path = window.location.pathname;
   if (path.includes("sec") || path.includes("practice")) {
     ShunchaSystem.initBGM();
+    document.addEventListener("pointerdown", () => {
+      ShunchaSystem.unlockBGMOnTap();
+    }, { once: true });
   }
 });
