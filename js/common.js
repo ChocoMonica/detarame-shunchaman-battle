@@ -1,5 +1,5 @@
 /* =========================================================
-   情報戦隊シュンチャマン 電脳バトルゲーム 共通JS（重み付きランダムBGM対応）
+   情報戦隊シュンチャマン 電脳バトルゲーム 共通JS（重み付きランダムBGM・確定版）
    ========================================================= */
 
 const ShunchaSystem = {
@@ -19,26 +19,22 @@ const ShunchaSystem = {
   BGM_TRACKS: [
     {
       title: "リズムに乗ってタイピング (5分間)",
-      src: "assets/audio/typing",
-      fallbackSrc: "assets/audio/typing.mp3",
+      src: "assets/audio/typing.mp3",
       weight: 3
     },
     {
       title: "必殺のストロングキープレス",
-      src: "assets/audio/keypress",
-      fallbackSrc: "assets/audio/keypress.mp3",
+      src: "assets/audio/keypress.mp3",
       weight: 1
     },
     {
       title: "ゼロとイチの未来",
-      src: "assets/audio/zeroichi",
-      fallbackSrc: "assets/audio/zeroichi.mp3",
+      src: "assets/audio/zeroichi.mp3",
       weight: 1
     },
     {
       title: "情報戦隊シュンチャマン 〜氷上のすべる男、教壇に立つ！〜",
-      src: "assets/audio/shunchamanop",
-      fallbackSrc: "assets/audio/shunchamanop.mp3",
+      src: "assets/audio/shunchamanop.mp3",
       weight: 1
     }
   ],
@@ -69,18 +65,8 @@ const ShunchaSystem = {
       this.playNextBGM();
     });
 
-    // 万が一読み込みエラー時は拡張子付きへフォールバック
     this.bgmAudio.addEventListener("error", () => {
-      const track = this.BGM_TRACKS[this.currentTrackIndex];
-      if (!track) return;
-
-      if (track.fallbackSrc && !this.bgmAudio.dataset.triedFallback) {
-        this.bgmAudio.dataset.triedFallback = "1";
-        this.bgmAudio.src = track.fallbackSrc;
-        if (!this.isMuted && this.bgmStarted) {
-          this.bgmAudio.play().catch(() => {});
-        }
-      } else if (this.bgmTitleEl) {
+      if (this.bgmTitleEl) {
         this.bgmTitleEl.textContent = "⚠️ 音源読込エラー";
       }
     });
@@ -188,7 +174,7 @@ const ShunchaSystem = {
     this.bgmToggleBtnEl = muteBtn;
   },
 
-  // 重み付きランダムで次の曲を選んでセット（まだ再生はしない）
+  // 重み付きランダムで次の曲を選んでセット
   pickRandomTrack() {
     this.initBGM();
     if (!this.bgmAudio || this.BGM_TRACKS.length === 0) return;
@@ -211,7 +197,6 @@ const ShunchaSystem = {
 
     this.currentTrackIndex = nextIndex;
     const track = this.BGM_TRACKS[nextIndex];
-    this.bgmAudio.dataset.triedFallback = "";
     this.bgmAudio.src = track.src;
 
     if (this.bgmTitleEl) {
