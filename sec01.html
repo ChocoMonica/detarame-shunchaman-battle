@@ -104,7 +104,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 380px;
+      max-height: 400px;
       background: radial-gradient(circle at center, #2d1442 0%, #0a0612 100%);
       display: flex;
       flex-direction: column;
@@ -118,8 +118,20 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       background: #000;
+    }
+    .video-tap-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 9, 20, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 10;
+      cursor: pointer;
     }
     .story-visual {
       font-size: 4rem;
@@ -154,6 +166,8 @@
       justify-content: space-between;
       align-items: center;
       border-top: 1px solid #3c2654;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     /* =========================================================
@@ -397,7 +411,11 @@
          ===================================================== -->
     <section id="screen-intro" class="cinema-box">
       <div class="cinema-screen" id="intro-screen-area">
-        <video id="intro-video" class="hidden" playsinline></video>
+        <video id="intro-video" class="hidden" playsinline webkit-playsinline controls preload="metadata"></video>
+        <div id="intro-tap-play" class="video-tap-overlay hidden">
+          <button type="button" class="btn" style="font-size: 1.15rem; padding: 14px 28px;">▶ 開幕ムービーを再生（音声ON）</button>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">※ブラウザの自動再生制限を解除して再生します</span>
+        </div>
         <div id="intro-novel">
           <div id="intro-visual" class="story-visual">👾⌨️</div>
           <div><span id="intro-speaker" class="story-speaker enemy">スペース魔人</span></div>
@@ -422,7 +440,7 @@
         <div class="fighter-card">
           <div class="fighter-header">
             <div class="fighter-avatar">
-              <img src="assets/images/shunchaman.png" alt="シュンチャマン" onerror="this.style.display='none'; this.parentElement.textContent='🦸‍♂️';" />
+              <img src="assets/images/shunchaman.JPG" alt="シュンチャマン" onerror="this.style.display='none'; this.parentElement.textContent='🦸‍♂️';" />
             </div>
             <div>
               <div class="fighter-name" style="color: var(--pink-light);">情報戦隊シュンチャマン</div>
@@ -446,7 +464,7 @@
               <div style="font-size: 0.78rem; color: var(--text-muted);">敵HP：<span id="enemy-hp-text">300</span> / 300</div>
             </div>
             <div class="fighter-avatar enemy-avatar">
-              <img src="assets/images/enemy01.png" alt="スペース魔人" onerror="this.style.display='none'; this.parentElement.textContent='👾';" />
+              <img src="assets/images/enemy01.JPG" alt="スペース魔人" onerror="this.style.display='none'; this.parentElement.textContent='👾';" />
             </div>
           </div>
           <div class="bar-wrap"><div id="enemy-hp-bar" class="bar-fill hp-fill"></div></div>
@@ -472,7 +490,10 @@
          ===================================================== -->
     <section id="screen-ending" class="cinema-box hidden">
       <div class="cinema-screen">
-        <video id="ending-video" class="hidden" playsinline></video>
+        <video id="ending-video" class="hidden" playsinline webkit-playsinline controls preload="metadata"></video>
+        <div id="ending-tap-play" class="video-tap-overlay hidden">
+          <button type="button" class="btn" style="font-size: 1.15rem; padding: 14px 28px;">▶ エンディングムービーを再生（音声ON）</button>
+        </div>
         <div id="ending-novel">
           <div id="ending-visual" class="story-visual">💥⌨️💥</div>
           <div><span id="ending-speaker" class="story-speaker">情報戦隊シュンチャマン</span></div>
@@ -509,6 +530,7 @@
     const BATTLE_TIME_LIMIT = 120; // 制限時間120秒
     const MAX_ENEMY_HP = 300;      // 敵HP300（手応えアップ！）
     const MISS_TIME_PENALTY = 2;   // ミス時の時間減少（2秒）
+    const VIDEO_CACHE_VER = "?v=4";
 
     const INTRO_SCENES = [
       {
@@ -650,26 +672,59 @@
       ["z", "x", "c", "v", "b", "n", "m"]
     ];
 
+    /* 動画プレイヤーのセットアップ（iPad Safariブロック対策込み） */
+    function setupVideoPlayer(videoEl, tapOverlayEl, novelEl, srcUrl, onComplete) {
+      novelEl.classList.add("hidden");
+      tapOverlayEl.classList.add("hidden");
+      videoEl.classList.remove("hidden");
+      videoEl.src = srcUrl + VIDEO_CACHE_VER;
+      videoEl.load();
+
+      const tryPlay = () => {
+        const p = videoEl.play();
+        if (p !== undefined) {
+          p.then(() => {
+            tapOverlayEl.classList.add("hidden");
+          }).catch(() => {
+            tapOverlayEl.classList.remove("hidden");
+          });
+        }
+      };
+
+      tapOverlayEl.onclick = () => {
+        tapOverlayEl.classList.add("hidden");
+        videoEl.play().catch(() => {});
+      };
+
+      videoEl.onloadedmetadata = tryPlay;
+      videoEl.onended = () => {
+        if (onComplete) onComplete();
+      };
+
+      videoEl.onerror = () => {
+        videoEl.classList.add("hidden");
+        tapOverlayEl.classList.add("hidden");
+        novelEl.classList.remove("hidden");
+        renderIntroScene();
+      };
+    }
+
     /* =========================================================
        フェーズ1：開幕ムービー制御
        ========================================================= */
     function initIntro() {
       const video = document.getElementById("intro-video");
-      video.src = "assets/videos/sec01_intro.mp4";
-      video.onloadeddata = () => {
-        document.getElementById("intro-novel").classList.add("hidden");
-        video.classList.remove("hidden");
-        video.play().catch(() => {});
-        video.onended = startBattle;
-      };
-      video.onerror = () => {
-        video.classList.add("hidden");
-        document.getElementById("intro-novel").classList.remove("hidden");
-        renderIntroScene();
-      };
+      const tapOverlay = document.getElementById("intro-tap-play");
+      const novel = document.getElementById("intro-novel");
+
+      document.getElementById("intro-step-label").textContent = "MOVIE MODE";
+      document.getElementById("btn-intro-next").classList.add("hidden");
+
+      setupVideoPlayer(video, tapOverlay, novel, "assets/videos/sec01_intro.mp4", startBattle);
     }
 
     function renderIntroScene() {
+      document.getElementById("btn-intro-next").classList.remove("hidden");
       const s = INTRO_SCENES[introIndex];
       document.getElementById("intro-visual").textContent = s.visual;
       const spEl = document.getElementById("intro-speaker");
@@ -880,13 +935,13 @@
 
       const badge = document.getElementById("ending-badge");
       const video = document.getElementById("ending-video");
+      const tapOverlay = document.getElementById("ending-tap-play");
       const novel = document.getElementById("ending-novel");
 
-      document.getElementById("btn-ending-next").classList.remove("hidden");
-      document.getElementById("btn-retry").classList.add("hidden");
-      document.getElementById("btn-to-practice").classList.add("hidden");
-      document.getElementById("btn-to-home").classList.add("hidden");
+      document.getElementById("btn-ending-next").classList.add("hidden");
+      showEndingActions(isWin);
 
+      let videoPath = "";
       if (isWin) {
         AudioHelper.play("finish");
         badge.textContent = "STAGE CLEAR!（第1章突破）";
@@ -900,27 +955,22 @@
           } catch (e) {}
         }
         endingScenes = WIN_SCENES;
-        video.src = "assets/videos/sec01_win.mp4";
+        videoPath = "assets/videos/sec01_win.mp4";
       } else {
         AudioHelper.play("miss");
         badge.textContent = "TIME UP...（ミッション失敗）";
         endingScenes = LOSE_SCENES;
-        video.src = "assets/videos/sec01_lose.mp4";
+        videoPath = "assets/videos/sec01_lose.mp4";
       }
 
       endingIndex = 0;
-
-      video.onloadeddata = () => {
-        novel.classList.add("hidden");
-        video.classList.remove("hidden");
-        video.play().catch(() => {});
-        document.getElementById("btn-ending-next").classList.add("hidden");
-        showEndingActions(isWin);
-      };
+      setupVideoPlayer(video, tapOverlay, novel, videoPath, null);
 
       video.onerror = () => {
         video.classList.add("hidden");
+        tapOverlay.classList.add("hidden");
         novel.classList.remove("hidden");
+        document.getElementById("btn-ending-next").classList.remove("hidden");
         renderEndingScene(isWin);
       };
     }
