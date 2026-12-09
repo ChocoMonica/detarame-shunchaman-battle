@@ -1,10 +1,43 @@
 /* =========================================================
-   情報戦隊シュンチャマン 電脳バトルゲーム 共通JS
+   情報戦隊シュンチャマン 電脳バトルゲーム 共通JS（重み付きランダムBGM対応）
    ========================================================= */
 
 const ShunchaSystem = {
   isMuted: false,
   audioCtx: null,
+
+  // BGM管理用
+  bgmAudio: null,
+  bgmStarted: false,
+  currentTrackIndex: -1,
+  bgmBarEl: null,
+  bgmTitleEl: null,
+  bgmToggleBtnEl: null,
+
+  // 曲リスト（weight の数値が大きいほど選ばれやすい：3 : 1 : 1 : 1 ＝ 50% : 各16.7%）
+  BGM_TRACKS: [
+    {
+      title: "リズムに乗ってタイピング (5分間)",
+      src: "assets/audio/リズムに乗ってタイピング (5分間).mp3",
+      weight: 3
+    },
+    {
+      title: "必殺のストロングキープレス",
+      src: "assets/audio/必殺のストロングキープレス.mp3",
+      weight: 1
+    },
+    {
+      title: "ゼロとイチの未来",
+      src: "assets/audio/ゼロとイチの未来 (超ハスキー×極キュート2).mp3",
+      weight: 1
+    },
+    {
+      title: "情報戦隊シュンチャマン 〜氷上のすべる男、教壇に立つ！〜",
+      src: "assets/audio/情報戦隊シュンチャマン 〜氷上のすべる男、教壇に立つ！〜 (平成初期アニソン風 Ver.1) (交換済み).mp3",
+      fallbackSrc: "assets/audio/情報戦隊シュンチャマン 〜氷上のすべる男、教壇に立つ！〜 (平成初期アニソン風 Ver.1) (交換済み).mp3",
+      weight: 1
+    }
+  ],
 
   // AudioContext初期化（ユーザー操作時に呼ぶ）
   initAudio() {
@@ -19,8 +52,176 @@ const ShunchaSystem = {
     }
   },
 
+  // BGMプレイヤーの初期化
+  initBGM() {
+    if (this.bgmAudio) return;
+
+    this.bgmAudio = new Audio();
+    this.bgmAudio.volume = 0.35; // タイピング効果音が聞こえやすい音量バランス
+    this.bgmAudio.preload = "auto";
+
+    // 1曲終わったら次の曲へ重み付きランダム再生
+    this.bgmAudio.addEventListener("ended", () => {
+      this.playNextBGM();
+    });
+
+    // Mac/iPad特有の濁点Unicode正規化（NFC/NFD）違いによる読み込み失敗を自動救済
+    this.bgmAudio.addEventListener("error", () => {
+      const track = this.BGM_TRACKS[this.currentTrackIndex];
+      if (track && track.fallbackSrc && !this.bgmAudio.dataset.triedFallback) {
+        this.bgmAudio.dataset.triedFallback = "1";
+        this.bgmAudio.src = encodeURI(track.fallbackSrc);
+        if (!this.isMuted) {
+          this.bgmAudio.play().catch(() => {});
+        }
+      }
+    });
+
+    this.mountBGMBar();
+  },
+
+  // 画面右下にBGMミニコントローラーを表示
+  mountBGMBar() {
+    if (this.bgmBarEl || !document.body) return;
+
+    const bar = document.createElement("div");
+    bar.id = "shuncha-bgm-bar";
+    bar.style.cssText = [
+      "position: fixed",
+      "right: 14px",
+      "bottom: 14px",
+      "z-index: 950",
+      "background: rgba(26, 18, 38, 0.92)",
+      "border: 1px solid rgba(255, 42, 133, 0.65)",
+      "border-radius: 999px",
+      "padding: 6px 12px",
+      "display: flex",
+      "align-items: center",
+      "gap: 8px",
+      "box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55)",
+      "font-size: 0.78rem",
+      "color: #fff",
+      "max-width: calc(100vw - 28px)"
+    ].join(";");
+
+    const titleSpan = document.createElement("span");
+    titleSpan.textContent = "♪ BGM待機中";
+    titleSpan.style.cssText = [
+      "color: #ff7ab8",
+      "font-weight: bold",
+      "white-space: nowrap",
+      "overflow: hidden",
+      "text-overflow: ellipsis",
+      "max-width: 190px"
+    ].join(";");
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.textContent = "⏭ 曲変更";
+    nextBtn.style.cssText = [
+      "background: #281d38",
+      "color: #00f0ff",
+      "border: 1px solid #00f0ff",
+      "border-radius: 999px",
+      "padding: 3px 9px",
+      "font-size: 0.74rem",
+      "font-weight: bold",
+      "cursor: pointer",
+      "white-space: nowrap"
+    ].join(";");
+    nextBtn.addEventListener("click", () => {
+      this.playNextBGM();
+    });
+
+    const muteBtn = document.createElement("button");
+    muteBtn.type = "button";
+    muteBtn.textContent = this.isMuted ? "🔇 OFF" : "🔊 ON";
+    muteBtn.style.cssText = [
+      "background: #ff2a85",
+      "color: #fff",
+      "border: none",
+      "border-radius: 999px",
+      "padding: 3px 9px",
+      "font-size: 0.74rem",
+      "font-weight: bold",
+      "cursor: pointer",
+      "white-space: nowrap"
+    ].join(";");
+    muteBtn.addEventListener("click", () => {
+      this.toggleMute();
+    });
+
+    bar.appendChild(titleSpan);
+    bar.appendChild(nextBtn);
+    bar.appendChild(muteBtn);
+    document.body.appendChild(bar);
+
+    this.bgmBarEl = bar;
+    this.bgmTitleEl = titleSpan;
+    this.bgmToggleBtnEl = muteBtn;
+  },
+
+  // 重み付きランダムで次のBGMを抽選・再生
+  playNextBGM() {
+    this.initBGM();
+    if (!this.bgmAudio || this.BGM_TRACKS.length === 0) return;
+
+    // 2曲以上ある場合は直前と同じ曲を連続させない
+    const candidates = this.BGM_TRACKS
+      .map((track, idx) => ({ track, idx }))
+      .filter(item => this.BGM_TRACKS.length === 1 || item.idx !== this.currentTrackIndex);
+
+    const totalWeight = candidates.reduce((sum, item) => sum + (item.track.weight || 1), 0);
+    let rand = Math.random() * totalWeight;
+    let nextIndex = candidates[0].idx;
+
+    for (const item of candidates) {
+      rand -= (item.track.weight || 1);
+      if (rand <= 0) {
+        nextIndex = item.idx;
+        break;
+      }
+    }
+
+    this.currentTrackIndex = nextIndex;
+    const track = this.BGM_TRACKS[nextIndex];
+    this.bgmAudio.dataset.triedFallback = "";
+    this.bgmAudio.src = encodeURI(track.src);
+    this.bgmStarted = true;
+
+    if (this.bgmTitleEl) {
+      this.bgmTitleEl.textContent = `♪ ${track.title}`;
+    }
+
+    if (!this.isMuted) {
+      this.bgmAudio.play().catch(() => {});
+    }
+  },
+
+  // タイピング開始時に自動でBGMをスタートさせる（未再生時のみ）
+  ensureBGMPlaying() {
+    this.initBGM();
+    if (!this.bgmStarted) {
+      this.playNextBGM();
+    } else if (!this.isMuted && this.bgmAudio && this.bgmAudio.paused) {
+      this.bgmAudio.play().catch(() => {});
+    }
+  },
+
+  // BGM一時停止
+  stopBGM() {
+    if (this.bgmAudio) {
+      this.bgmAudio.pause();
+    }
+  },
+
   // 効果音再生（プログラム生成：type = 'type' | 'miss' | 'clear' | 'finish'）
   playSE(type) {
+    // タイピング操作が発生したらランダムBGMを自動スタート
+    if (type === "type" || type === "miss" || type === "clear") {
+      this.ensureBGMPlaying();
+    }
+
     if (this.isMuted) return;
     this.initAudio();
     if (!this.audioCtx) return;
@@ -78,6 +279,16 @@ const ShunchaSystem = {
     if (btnElement) {
       btnElement.textContent = this.isMuted ? "🔇 サウンドOFF" : "🔊 サウンドON";
     }
+    if (this.bgmToggleBtnEl) {
+      this.bgmToggleBtnEl.textContent = this.isMuted ? "🔇 OFF" : "🔊 ON";
+    }
+    if (this.bgmAudio) {
+      if (this.isMuted) {
+        this.bgmAudio.pause();
+      } else if (this.bgmStarted) {
+        this.bgmAudio.play().catch(() => {});
+      }
+    }
   },
 
   // 物理キーコード（e.code）から半角英数字・ハイフンを取得（日本語IME対策）
@@ -117,3 +328,11 @@ const ShunchaSystem = {
     }
   }
 };
+
+// バトル画面や5分間道場が開かれたら右下にBGMバーを準備
+window.addEventListener("DOMContentLoaded", () => {
+  const path = window.location.pathname;
+  if (path.includes("sec") || path.includes("practice")) {
+    ShunchaSystem.initBGM();
+  }
+});
