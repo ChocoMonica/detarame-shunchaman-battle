@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/common.css" />
   <style>
     /* =========================================================
-       共通保険スタイル ＆ ホームページ（index.html）専用スタイル
+       共通保険スタイル ＆ タイトル画面・ホームページ（index.html）専用スタイル
        ========================================================= */
     :root {
       --bg-dark: #0d0914;
@@ -39,29 +39,6 @@
     }
     .hidden { display: none !important; }
 
-    .site-header {
-      width: 100%;
-      background: linear-gradient(90deg, #1f0d1b, #36122c, #1f0d1b);
-      border-bottom: 2px solid var(--pink-main);
-      box-shadow: 0 0 15px var(--pink-glow);
-      padding: 12px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .site-title { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.04em; }
-    .site-title span { color: var(--pink-light); }
-
-    .container {
-      width: 100%;
-      max-width: 1040px;
-      padding: 22px 18px 48px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
     .btn {
       background: linear-gradient(135deg, var(--pink-main), #c91463);
       color: #fff;
@@ -91,6 +68,123 @@
       box-shadow: none;
       font-size: 0.9rem;
       padding: 8px 14px;
+    }
+
+    /* =========================================================
+       0. タイトル画面（最初に表示されるスタートスクリーン）
+       ========================================================= */
+    .title-screen {
+      width: 100%;
+      max-width: 960px;
+      min-height: 100vh;
+      padding: 24px 18px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+      animation: fadeIn 0.4s ease-out;
+    }
+    .title-kicker {
+      display: inline-block;
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid var(--cyan-accent);
+      color: var(--cyan-accent);
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      padding: 4px 16px;
+      border-radius: 999px;
+    }
+    /* 新しい横長タイトル写真（assets/images/title.JPG）用フレーム */
+    .title-photo-frame {
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      border: 3px solid var(--pink-main);
+      background: radial-gradient(circle at center, #381642 0%, #140b21 100%);
+      box-shadow: 0 0 36px var(--pink-glow), inset 0 0 24px rgba(255, 122, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .title-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .title-logo-sub {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--pink-light);
+      letter-spacing: 0.22em;
+    }
+    .title-logo-main {
+      font-size: clamp(2.1rem, 5.8vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.15;
+      text-shadow: 0 0 18px var(--pink-main);
+      letter-spacing: 0.05em;
+    }
+    .title-logo-main span {
+      color: var(--yellow-accent);
+    }
+    .btn-game-start {
+      font-size: 1.35rem;
+      font-weight: 900;
+      padding: 16px 52px;
+      border-radius: 999px;
+      border-width: 2px;
+      letter-spacing: 0.08em;
+      animation: pulseGlow 1.8s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 22px var(--pink-glow); }
+      50% { box-shadow: 0 0 40px rgba(255, 42, 133, 0.95); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       1. メインホーム画面（チャプター選択＆進捗）
+       ========================================================= */
+    .home-wrapper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .site-header {
+      width: 100%;
+      background: linear-gradient(90deg, #1f0d1b, #36122c, #1f0d1b);
+      border-bottom: 2px solid var(--pink-main);
+      box-shadow: 0 0 15px var(--pink-glow);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .site-title { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.04em; }
+    .site-title span { color: var(--pink-light); }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      padding: 22px 18px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
 
     /* ヒーローバナー */
@@ -313,58 +407,98 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="site-title">情報戦隊<span>シュンチャマン</span>｜電脳バトルゲーム</div>
-    <div style="display: flex; gap: 10px;">
-      <button id="btn-open-prologue" type="button" class="btn btn-sub">📖 プロローグ</button>
-      <a href="practice.html" class="btn btn-sub">⌨️ 5分間道場</a>
+
+  <!-- =========================================================
+       0. タイトル画面（最初に表示）
+       ========================================================= -->
+  <section id="screen-title" class="title-screen">
+    <span class="title-kicker">高校「情報Ⅰ」入学前トレーニングRPG</span>
+
+    <!-- 新しい横長タイトル写真（assets/images/title.JPG）表示枠 -->
+    <div class="title-photo-frame">
+      <img
+        src="assets/images/title.JPG"
+        alt="情報戦隊シュンチャマン メインビジュアル"
+        onerror="handleTitlePhotoError(this)"
+      />
+      <div id="title-photo-fallback" class="hidden" style="text-align: center; padding: 20px;">
+        <div style="font-size: 4.5rem;">🦸‍♂️💖⌨️</div>
+        <div style="font-weight: 900; color: var(--pink-light); font-size: 1.1rem; margin-top: 8px;">SHUNCHAMAN DOWNLOAD!</div>
+      </div>
     </div>
-  </header>
 
-  <main class="container">
-    <!-- 1. ヒーローバナー -->
-    <section class="hero-banner">
-      <div>
-        <span class="hero-badge">高校「情報Ⅰ」入学前トレーニングRPG</span>
-        <h1 class="hero-title">情報戦隊<span>シュンチャマン</span><br>電脳バトルゲーム</h1>
-        <p class="hero-desc">
-          変身アイテム「Ueo pad（うえおぱっど）」でシュンチャマン・ダウンロード！<br>
-          高校のパソコン室やネットワークに現れる10体のデジタル怪人たちを、タイピングと情報の知識、そして必殺技<strong>「ストロングキープレス」</strong>で撃破しよう！
-        </p>
-        <div class="hero-actions">
-          <a href="sec01.html" class="btn">⚔️ 第1章から出撃する！</a>
-          <a href="practice.html" class="btn btn-cyan">⌨️ 5分間タイピング道場</a>
+    <div>
+      <div class="title-logo-sub">情報戦隊</div>
+      <h1 class="title-logo-main"><span>シュンチャマン</span><br>電脳バトルゲーム</h1>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+      <button id="btn-game-start" type="button" class="btn btn-game-start">▶ GAME START</button>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+        <button id="btn-title-prologue" type="button" class="btn btn-sub">📖 プロローグを見る</button>
+        <a href="practice.html" class="btn btn-sub">⌨️ いきなり5分間道場へ</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       1. メインホーム画面（GAME START後に表示）
+       ========================================================= -->
+  <div id="screen-home" class="home-wrapper hidden">
+    <header class="site-header">
+      <div class="site-title">情報戦隊<span>シュンチャマン</span>｜電脳バトルゲーム</div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button id="btn-back-title" type="button" class="btn btn-sub">◀ タイトルへ</button>
+        <button id="btn-open-prologue" type="button" class="btn btn-sub">📖 プロローグ</button>
+        <a href="practice.html" class="btn btn-sub">⌨️ 5分間道場</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. ヒーローバナー -->
+      <section class="hero-banner">
+        <div>
+          <span class="hero-badge">高校「情報Ⅰ」入学前トレーニングRPG</span>
+          <h1 class="hero-title">情報戦隊<span>シュンチャマン</span><br>電脳バトルゲーム</h1>
+          <p class="hero-desc">
+            変身アイテム「Ueo pad（うえおぱっど）」でシュンチャマン・ダウンロード！<br>
+            高校のパソコン室やネットワークに現れる10体のデジタル怪人たちを、タイピングと情報の知識、そして必殺技<strong>「ストロングキープレス」</strong>で撃破しよう！
+          </p>
+          <div class="hero-actions">
+            <a href="sec01.html" class="btn">⚔️ 第1章から出撃する！</a>
+            <a href="practice.html" class="btn btn-cyan">⌨️ 5分間タイピング道場</a>
+          </div>
         </div>
-      </div>
 
-      <div class="hero-visual">
-        <img src="assets/images/shunchaman.png" alt="情報戦隊シュンチャマン" onerror="this.style.display='none'; document.getElementById('hero-fallback').classList.remove('hidden');" />
-        <div id="hero-fallback" class="hidden" style="text-align: center; padding: 12px;">
-          <div style="font-size: 4.5rem;">🦸‍♂️💖</div>
-          <div style="font-weight: 900; color: var(--pink-light); margin-top: 6px;">SHUNCHAMAN</div>
-          <div style="font-size: 0.75rem; color: var(--text-muted);">Ueo pad 装着完了</div>
+        <div class="hero-visual">
+          <img src="assets/images/shunchaman.JPG" alt="情報戦隊シュンチャマン" onerror="this.style.display='none'; document.getElementById('hero-fallback').classList.remove('hidden');" />
+          <div id="hero-fallback" class="hidden" style="text-align: center; padding: 12px;">
+            <div style="font-size: 4.5rem;">🦸‍♂️💖</div>
+            <div style="font-weight: 900; color: var(--pink-light); margin-top: 6px;">SHUNCHAMAN</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Ueo pad 装着完了</div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 2. クリア進捗ステータス -->
-    <section class="progress-panel">
-      <div>
-        <span style="color: var(--text-muted); font-size: 0.9rem;">ミッション達成状況：</span>
-        <span id="progress-text" class="progress-count">0 / 10 章 クリア</span>
-      </div>
-      <div style="display: flex; gap: 10px; align-items: center;">
-        <button id="btn-grand-ending" type="button" class="btn hidden">👑 グランドエンディングを見る</button>
-        <button id="btn-reset-save" type="button" class="btn btn-sub" style="font-size: 0.8rem;">🗑️ 記録リセット</button>
-      </div>
-    </section>
+      <!-- 2. クリア進捗ステータス -->
+      <section class="progress-panel">
+        <div>
+          <span style="color: var(--text-muted); font-size: 0.9rem;">ミッション達成状況：</span>
+          <span id="progress-text" class="progress-count">0 / 10 章 クリア</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button id="btn-grand-ending" type="button" class="btn hidden">👑 グランドエンディングを見る</button>
+          <button id="btn-reset-save" type="button" class="btn btn-sub" style="font-size: 0.8rem;">🗑️ 記録リセット</button>
+        </div>
+      </section>
 
-    <!-- 3. 全10章チャプター選択 -->
-    <section>
-      <h2 class="section-heading">⚡ チャプター選択（どの章からでも挑戦OK！）</h2>
-      <div id="chapter-grid" class="chapter-grid"></div>
-    </section>
-  </main>
+      <!-- 3. 全10章チャプター選択 -->
+      <section>
+        <h2 class="section-heading">⚡ チャプター選択（どの章からでも挑戦OK！）</h2>
+        <div id="chapter-grid" class="chapter-grid"></div>
+      </section>
+    </main>
+  </div>
 
   <!-- プロローグ＆グランドエンディング用モーダル -->
   <div id="story-modal" class="modal-backdrop hidden">
@@ -381,6 +515,41 @@
 
   <script src="js/common.js"></script>
   <script>
+    /* title.JPG 未アップロード時は shunchaman.JPG → 絵文字バナーへ段階表示 */
+    function handleTitlePhotoError(imgEl) {
+      if (!imgEl.dataset.fallbackTried) {
+        imgEl.dataset.fallbackTried = "1";
+        imgEl.style.objectFit = "contain";
+        imgEl.src = "assets/images/shunchaman.JPG";
+      } else {
+        imgEl.classList.add("hidden");
+        document.getElementById("title-photo-fallback").classList.remove("hidden");
+      }
+    }
+
+    function showHomeScreen() {
+      document.getElementById("screen-title").classList.add("hidden");
+      document.getElementById("screen-home").classList.remove("hidden");
+      renderChapters();
+    }
+
+    function showTitleScreen() {
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-title").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-game-start").addEventListener("click", () => {
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+        ShunchaSystem.playSE("clear");
+      }
+      showHomeScreen();
+    });
+
+    document.getElementById("btn-back-title").addEventListener("click", showTitleScreen);
+    document.getElementById("btn-title-prologue").addEventListener("click", () => {
+      openStoryModal(PROLOGUE_SCRIPT);
+    });
+
     /* =========================================================
        全10章データ定義（ready: true の章はプレイ可能）
        ========================================================= */
@@ -617,7 +786,13 @@
       }
     });
 
-    window.addEventListener("load", renderChapters);
+    window.addEventListener("load", () => {
+      renderChapters();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("menu") === "1") {
+        showHomeScreen();
+      }
+    });
   </script>
 </body>
 </html>
