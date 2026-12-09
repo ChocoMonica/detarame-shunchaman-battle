@@ -1,6 +1,6 @@
 /* =========================================================
    タイピングワード辞書 ＆ シュンチャマンセリフ設定
-   ※後から単語やコメントを自由に追加・編集できます！
+   ※練習モード・第1章バトルの単語はすべてここで一括管理！
    ========================================================= */
 
 const WORD_LISTS = {
@@ -74,23 +74,76 @@ const WORD_LISTS = {
     { jp: "アクセシビリティ", roma: "akuseshibiriti" },
     { jp: "シミュレーション", roma: "shimyure-shon" },
     { jp: "ストロングキープレス", roma: "sutoronguki-puresu" }
+  ],
+
+  // 第1章バトル専用（全50問・基本操作〜情報Ⅰ重要用語・シュンチャマン必殺技）
+  sec01: [
+    { jp: "スペースキー", roma: "supe-suki-" },
+    { jp: "ホームポジション", roma: "ho-mupojishon" },
+    { jp: "ローマ字入力", roma: "ro-majinyuuryoku" },
+    { jp: "バックスペース", roma: "bakkusupe-su" },
+    { jp: "エンターキー", roma: "enta-ki-" },
+    { jp: "シフトキー", roma: "shifutoki-" },
+    { jp: "コントロールキー", roma: "kontoro-ruki-" },
+    { jp: "デリートキー", roma: "deri-toki-" },
+    { jp: "エスケープキー", roma: "esuke-puki-" },
+    { jp: "タッチタイピング", roma: "tacchitaipingu" },
+    { jp: "コピーアンドペースト", roma: "kopi-andope-suto" },
+    { jp: "ショートカットキー", roma: "sho-tokattoki-" },
+    { jp: "スクリーンショット", roma: "sukuri-nshotto" },
+    { jp: "ドラッグアンドドロップ", roma: "doragguandodoroppu" },
+    { jp: "ダブルクリック", roma: "daburukurikku" },
+    { jp: "右クリック", roma: "migikurikku" },
+    { jp: "全角と半角", roma: "zenkakutohankaku" },
+    { jp: "拡張子（かくちょうし）", roma: "kakuchoushi" },
+    { jp: "フォルダ整理", roma: "forudaseiri" },
+    { jp: "上書き保存", roma: "uwagakihozon" },
+    { jp: "バックアップ", roma: "bakkuappu" },
+    { jp: "再起動（さいきどう）", roma: "saikidou" },
+    { jp: "情報社会（じょうほうしゃかい）", roma: "jouhoushakai" },
+    { jp: "情報モラル", roma: "jouhoumoraru" },
+    { jp: "情報リテラシー", roma: "jouhouriterashi-" },
+    { jp: "デジタルタトゥー", roma: "dejitarutatu-" },
+    { jp: "ネット炎上", roma: "nettoenjou" },
+    { jp: "個人情報保護", roma: "kojinjouhohogo" },
+    { jp: "プライバシー侵害", roma: "puraibashi-shingai" },
+    { jp: "著作権（ちょさくけん）", roma: "chosakuken" },
+    { jp: "肖像権（しょうぞうけん）", roma: "shouzouken" },
+    { jp: "ワンタイムパスワード", roma: "wantaimupasuwa-do" },
+    { jp: "二段階認証", roma: "nidankaininshou" },
+    { jp: "フィッシング詐欺", roma: "fisshingusagi" },
+    { jp: "マルウェア対策", roma: "maruweataisaku" },
+    { jp: "ウイルス感染", roma: "uirusukansen" },
+    { jp: "セキュリティソフト", roma: "sekyuritisofuto" },
+    { jp: "暗号化通信", roma: "angoukatsuushin" },
+    { jp: "アルゴリズム", roma: "arugorizumu" },
+    { jp: "プログラミング", roma: "puroguramingu" },
+    { jp: "デバッグ作業", roma: "debaggusagyou" },
+    { jp: "クラウドサービス", roma: "kuraudosa-bisu" },
+    { jp: "インターネット", roma: "inta-netto" },
+    { jp: "アクセス制限", roma: "akusesuseigen" },
+    { jp: "うえおぱっど", roma: "ueopaddo" },
+    { jp: "情報戦隊シュンチャマン", roma: "jouhousentaishunchaman" },
+    { jp: "シュンチャマンダウンロード", roma: "shunchamandaunro-do" },
+    { jp: "ゼロイチ情報", roma: "zeroichijouhou" },
+    { jp: "ストロングキープレス", roma: "sutoronguki-puresu" }
   ]
 };
 
 // 5分間リザルトのランク基準（総打鍵数）とシュンチャマンコメント
 const RESULT_COMMENTS = {
   S: {
-    minKeys: 600, // 5分で600打鍵以上（毎秒2.0打鍵以上）
+    minKeys: 600,
     title: "RANK S：電脳の超新星（ハイパータイパー）！",
     message: "すごすぎるぞ新入生！君の打鍵エネルギーでUeo padがオーバーヒート寸前だ！……あ、熱くなりすぎて学校のWi-Fiルーターの電源が落ちたかも！？"
   },
   A: {
-    minKeys: 400, // 5分で400打鍵以上
+    minKeys: 400,
     title: "RANK A：シュンチャマン公認エリート戦士！",
     message: "ナイスタイピング！そのスピードならスペース魔人とも互角に戦えるぞ！この調子で必殺技『ストロングキープレス』の極意をマスターしよう！"
   },
   B: {
-    minKeys: 200, // 5分で200打鍵以上
+    minKeys: 200,
     title: "RANK B：一人前の電脳サポーター！",
     message: "5分間よく頑張った！焦らずホームポジションを意識すれば、スピードはまだまだ伸びるぞ！さあ、もう1セットダウンロードだ！"
   },
