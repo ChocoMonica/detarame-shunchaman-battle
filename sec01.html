@@ -359,7 +359,7 @@
     <div class="header-controls">
       <span id="focus-badge" class="badge badge-ready">KEY READY</span>
       <button id="mute-btn" class="btn btn-sub" type="button">🔊 サウンドON</button>
-      <a href="index.html" class="btn btn-sub">🏠 ホームへ</a>
+      <a href="index.html?menu=1" class="btn btn-sub">🏠 ホームへ</a>
     </div>
   </header>
 
@@ -454,7 +454,7 @@
           <button id="btn-ending-next" type="button" class="btn">▶ 次へ</button>
           <button id="btn-retry" type="button" class="btn hidden">🔄 もう一度戦う</button>
           <a id="btn-to-practice" href="practice.html" class="btn btn-sub hidden">⌨️ 5分間道場で特訓する</a>
-          <a id="btn-to-home" href="index.html" class="btn hidden">🏠 ホームへもどる</a>
+          <a id="btn-to-home" href="index.html?menu=1" class="btn hidden">🏠 ホームへもどる</a>
         </div>
       </div>
     </section>
@@ -490,9 +490,7 @@
        ========================================================= */
     function buildRomaVariants(baseRoma) {
       const s = baseRoma.toLowerCase();
-      // 長い音節から順にトークン分解して候補配列を作る
       const rules = [
-        // 拗音（しゃ・ちゃ・じゃ・ふぁ・てぃ等）
         { pat: /^sh([auo])/, opts: (m) => [`sh${m[1]}`, `sy${m[1]}`, `sixy${m[1]}`, `shixy${m[1]}`] },
         { pat: /^sy([auo])/, opts: (m) => [`sy${m[1]}`, `sh${m[1]}`, `sixy${m[1]}`, `shixy${m[1]}`] },
         { pat: /^ch([auo])/, opts: (m) => [`ch${m[1]}`, `ty${m[1]}`, `cy${m[1]}`, `tixy${m[1]}`, `chixy${m[1]}`] },
@@ -501,14 +499,12 @@
         { pat: /^zy([auo])/, opts: (m) => [`zy${m[1]}`, `j${m[1]}`, `jy${m[1]}`, `zixy${m[1]}`, `jixy${m[1]}`] },
         { pat: /^f([aieo])/, opts: (m) => [`f${m[1]}`, `hux${m[1]}`, `fux${m[1]}`] },
         { pat: /^ti/,        opts: () => ["ti", "chi", "texi", "thi"] },
-        // 促音（っ＋子音：kk, ss, tt, pp, cc, gg, zz, dd, bb）
         { pat: /^cch/,       opts: () => ["cch", "tch", "tt", "ltuch", "xtuch", "ltuty", "xtuty"] },
         { pat: /^ssh/,       opts: () => ["ssh", "ssy", "ltush", "xtush", "ltusy", "xtusy"] },
         { pat: /^([kstpgzdb])\1/, opts: (m) => {
           const c = m[1];
           return [`${c}${c}`, `ltu${c}`, `xtu${c}`, `ltsu${c}`];
         }},
-        // 濁音・清音の訓令式/ヘボン式ゆれ
         { pat: /^shi/,       opts: () => ["shi", "si", "ci"] },
         { pat: /^si/,        opts: () => ["si", "shi", "ci"] },
         { pat: /^chi/,       opts: () => ["chi", "ti"] },
@@ -522,7 +518,6 @@
         { pat: /^ja/,        opts: () => ["ja", "zya", "jya"] },
         { pat: /^ju/,        opts: () => ["ju", "zyu", "jyu"] },
         { pat: /^jo/,        opts: () => ["jo", "zyo", "jyo"] },
-        // 「ん」の判定（後ろが母音・y・n・末尾なら nn 必須、それ以外は n でも nn でもOK）
         { pat: /^nn/,        opts: () => ["nn", "xn"] },
         { pat: /^n(?![aiueoyn])/, opts: () => ["n", "nn", "xn"] }
       ];
@@ -544,7 +539,6 @@
                 nextVariants.push(v + ch);
               }
             }
-            // 組み合わせ爆発防止のため最大64パターンに制限
             variants = nextVariants.slice(0, 64);
             idx += m[0].length;
             matched = true;
@@ -623,7 +617,6 @@
       ctx: null,
       play(type) {
         if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
-          ShunchaSystem.isMuted = this.isMuted;
           ShunchaSystem.playSE(type);
           return;
         }
@@ -781,6 +774,10 @@
       document.getElementById("screen-ending").classList.add("hidden");
       document.getElementById("screen-battle").classList.remove("hidden");
 
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.startGameBGM) {
+        ShunchaSystem.startGameBGM();
+      }
+
       timeLeft = BATTLE_TIME_LIMIT;
       enemyHp = MAX_ENEMY_HP;
       spGauge = 0;
@@ -860,7 +857,11 @@
       setTimeout(() => {
         overlay.classList.add("hidden");
         updateBattleUI();
-        if (enemyHp <= 0) endBattle(true);
+        if (enemyHp <= 0) {
+          endBattle(true);
+        } else if (isBattleActive && typeof ShunchaSystem !== "undefined" && ShunchaSystem.startGameBGM) {
+          ShunchaSystem.startGameBGM();
+        }
       }, 1050);
     }
 
@@ -879,12 +880,10 @@
         AudioHelper.play("type");
         typedSoFar = candidate;
         activeVariants = matching;
-        // プレイヤーが選んだ打ち方に合わせて画面ガイド表記をリアルタイム更新
         displayRoma = activeVariants[0];
         combo++;
         spGauge = Math.min(100, spGauge + 3);
 
-        // いずれかのローマ字候補と完全一致したら単語撃破！
         if (activeVariants.includes(typedSoFar)) {
           AudioHelper.play("clear");
           const dmg = Math.max(12, typedSoFar.length);
@@ -921,6 +920,10 @@
     function endBattle(isWin) {
       clearInterval(timerId);
       isBattleActive = false;
+
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.stopBGM) {
+        ShunchaSystem.stopBGM();
+      }
 
       document.getElementById("screen-battle").classList.add("hidden");
       document.getElementById("screen-ending").classList.remove("hidden");
@@ -1011,8 +1014,13 @@
     });
 
     document.getElementById("mute-btn").addEventListener("click", function () {
-      AudioHelper.isMuted = !AudioHelper.isMuted;
-      this.textContent = AudioHelper.isMuted ? "🔇 サウンドOFF" : "🔊 サウンドON";
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.toggleMute) {
+        ShunchaSystem.toggleMute(this);
+        AudioHelper.isMuted = ShunchaSystem.isMuted;
+      } else {
+        AudioHelper.isMuted = !AudioHelper.isMuted;
+        this.textContent = AudioHelper.isMuted ? "🔇 サウンドOFF" : "🔊 サウンドON";
+      }
     });
 
     function shuffleArray(arr) {
