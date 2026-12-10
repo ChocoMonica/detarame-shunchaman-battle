@@ -39,6 +39,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .site-title { font-size: 1.15rem; font-weight: 900; }
     .site-title span { color: var(--pink-light); }
@@ -84,9 +86,8 @@
     }
     .badge-pink { background: rgba(255,42,133,0.2); border: 1px solid var(--pink-main); color: var(--pink-light); }
     .badge-ready { background: rgba(0,240,255,0.15); border: 1px solid var(--cyan-accent); color: var(--cyan-accent); }
-    .badge-warn { background: rgba(255,230,0,0.2); border: 1px solid var(--yellow-accent); color: var(--yellow-accent); }
+    .badge-warn { background: rgba(255,59,59,0.25); border: 1px solid #ff3b3b; color: #ff8a8a; }
 
-    /* ムービー・カットシーン演出エリア */
     .cinema-box {
       background: #09060e;
       border: 2px solid var(--pink-main);
@@ -99,7 +100,7 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       max-height: 400px;
-      background: radial-gradient(circle at center, #2d1442 0%, #0a0612 100%);
+      background: radial-gradient(circle at center, #2d1647 0%, #0a0612 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -143,7 +144,7 @@
       margin-bottom: 10px;
     }
     .story-speaker.enemy {
-      background: #6b21a8;
+      background: #581c87;
       border: 1px solid #c084fc;
     }
     .story-text {
@@ -164,7 +165,6 @@
       gap: 8px;
     }
 
-    /* バトルステージUI */
     .battle-layout { display: flex; flex-direction: column; gap: 12px; }
     .battle-arena {
       display: grid;
@@ -177,6 +177,9 @@
       padding: 16px 20px;
       position: relative;
       overflow: hidden;
+    }
+    @media (max-width: 680px) {
+      .battle-arena { grid-template-columns: 1fr; gap: 10px; }
     }
     .fighter-card { display: flex; flex-direction: column; gap: 6px; }
     .fighter-header { display: flex; align-items: center; gap: 10px; }
@@ -191,7 +194,6 @@
       justify-content: center;
       font-size: 2rem;
       overflow: hidden;
-      flex-shrink: 0;
     }
     .fighter-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .fighter-avatar.enemy-avatar { border-color: #a855f7; }
@@ -206,7 +208,7 @@
     }
     .bar-fill { height: 100%; transition: width 0.25s ease-out; }
     .sp-fill { background: linear-gradient(90deg, #ff2a85, #ffe600); width: 0%; }
-    .hp-fill { background: linear-gradient(90deg, #9333ea, #ef4444); width: 100%; }
+    .hp-fill { background: linear-gradient(90deg, #a855f7, #ef4444); width: 100%; }
     .timer-center {
       text-align: center;
       background: #0d0817;
@@ -214,69 +216,84 @@
       border-radius: 12px;
       padding: 8px 16px;
       min-width: 120px;
-      position: relative;
     }
     .timer-label { font-size: 0.72rem; color: var(--text-muted); }
     .timer-num { font-size: 1.7rem; font-weight: 900; color: var(--cyan-accent); }
     .timer-num.danger { color: var(--danger-red); animation: pulse 0.7s infinite; }
 
-    .penalty-pop {
-      position: absolute;
-      top: -10px;
-      right: -12px;
-      background: var(--danger-red);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 2px 8px;
-      border-radius: 10px;
-      animation: popUp 0.6s ease-out forwards;
-      pointer-events: none;
-    }
-    @keyframes popUp {
-      0% { transform: translateY(6px) scale(0.8); opacity: 1; }
-      100% { transform: translateY(-14px) scale(1.1); opacity: 0; }
-    }
-
     .word-stage {
       text-align: center;
-      padding: 20px 14px;
+      padding: 24px 16px;
       background: radial-gradient(circle, #2a1840 0%, #160e24 100%);
       border: 2px solid var(--pink-main);
       border-radius: 14px;
       position: relative;
     }
-    .combo-badge {
-      position: absolute;
-      top: 10px;
-      right: 14px;
-      font-size: 0.85rem;
-      font-weight: 900;
-      color: var(--yellow-accent);
-    }
-    .roma-mode-badge {
-      position: absolute;
-      top: 10px;
-      left: 14px;
-      font-size: 0.75rem;
-      font-weight: bold;
-      color: var(--cyan-accent);
-      background: rgba(0, 240, 255, 0.12);
-      border: 1px solid rgba(0, 240, 255, 0.4);
-      padding: 2px 8px;
-      border-radius: 10px;
-    }
-    .word-jp { font-size: 1.75rem; font-weight: 900; margin-bottom: 8px; margin-top: 6px; }
+    .word-jp { font-size: 1.85rem; font-weight: 900; margin-bottom: 8px; }
     .word-roma {
       font-family: "Consolas", "Monaco", monospace;
-      font-size: 1.85rem;
+      font-size: 1.95rem;
       font-weight: bold;
-      letter-spacing: 0.1em;
-      word-break: break-all;
+      letter-spacing: 0.12em;
     }
     .roma-done { color: var(--pink-light); }
     .roma-next { color: var(--yellow-accent); text-decoration: underline; text-underline-offset: 6px; }
     .roma-todo { color: #7d6b94; }
+
+    .ime-alert {
+      margin-top: 10px;
+      display: inline-block;
+      background: rgba(255, 59, 59, 0.2);
+      border: 1px solid #ff3b3b;
+      color: #fca5a5;
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+      background: #120c1c;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #3f2b57;
+      overflow-x: auto;
+    }
+    .kb-row { display: flex; gap: 5px; }
+    .key-cap {
+      width: 38px;
+      height: 38px;
+      background: #241934;
+      border: 1px solid #533b70;
+      border-bottom-width: 3px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Consolas", monospace;
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: #d6c8e8;
+      position: relative;
+    }
+    .key-cap.home-key::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      width: 10px;
+      height: 2px;
+      background: var(--cyan-accent);
+    }
+    .key-cap.active-key {
+      background: var(--pink-main);
+      border-color: #ff9ec7;
+      color: #fff;
+      box-shadow: 0 0 14px var(--pink-main);
+    }
 
     .finisher-overlay {
       position: fixed;
@@ -296,51 +313,7 @@
       0% { transform: scale(1.2); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-
-    .keyboard {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      align-items: center;
-      background: #120c1c;
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px solid #3f2b57;
-    }
-    .kb-row { display: flex; gap: 5px; }
-    .key-cap {
-      width: 40px;
-      height: 38px;
-      background: #241934;
-      border: 1px solid #533b70;
-      border-bottom-width: 3px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "Consolas", monospace;
-      font-weight: bold;
-      font-size: 0.9rem;
-      color: #d6c8e8;
-      position: relative;
-    }
-    .key-cap.home-key::after {
-      content: "";
-      position: absolute;
-      bottom: 3px;
-      width: 10px;
-      height: 2px;
-      background: var(--cyan-accent);
-    }
-    .key-cap.active-key {
-      background: var(--pink-main);
-      border-color: #ff9ec7;
-      color: #fff;
-      box-shadow: 0 0 12px var(--pink-main);
-      transform: translateY(-2px);
-    }
-
-    .shake { animation: shakeAnim 0.22s; }
+    .shake { animation: shakeAnim 0.2s; }
     @keyframes shakeAnim {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-8px); }
@@ -350,14 +323,13 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.5; }
     }
-    #hidden-input { position: fixed; opacity: 0; pointer-events: none; top: 0; left: 0; }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="site-title">情報戦隊<span>シュンチャマン</span>｜第1章：vs スペース魔人</div>
     <div class="header-controls">
-      <span id="focus-badge" class="badge badge-ready">KEY READY</span>
+      <span id="focus-badge" class="badge badge-ready">半角英数 OK</span>
       <button id="mute-btn" class="btn btn-sub" type="button">🔊 サウンドON</button>
       <a href="index.html?menu=1" class="btn btn-sub">🏠 ホームへ</a>
     </div>
@@ -366,14 +338,13 @@
   <main class="container" id="main-container">
     <!-- 1. 開幕ムービー -->
     <section id="screen-intro" class="cinema-box">
-      <div class="cinema-screen" id="intro-screen-area">
+      <div class="cinema-screen">
         <video id="intro-video" class="hidden" playsinline webkit-playsinline controls preload="metadata"></video>
         <div id="intro-tap-play" class="video-tap-overlay hidden">
           <button type="button" class="btn" style="font-size: 1.15rem; padding: 14px 28px;">▶ 開幕ムービーを再生（音声ON）</button>
-          <span style="font-size: 0.82rem; color: var(--text-muted);">※ブラウザの自動再生制限を解除して再生します</span>
         </div>
         <div id="intro-novel">
-          <div id="intro-visual" class="story-visual">👾⌨️</div>
+          <div id="intro-visual" class="story-visual">👾⌨️💥</div>
           <div><span id="intro-speaker" class="story-speaker enemy">スペース魔人</span></div>
           <p id="intro-text" class="story-text"></p>
         </div>
@@ -403,7 +374,7 @@
           <div class="bar-wrap"><div id="sp-bar" class="bar-fill sp-fill"></div></div>
         </div>
 
-        <div class="timer-center" id="timer-box">
+        <div class="timer-center">
           <div class="timer-label">のこり時間</div>
           <div id="battle-timer" class="timer-num">120</div>
         </div>
@@ -423,15 +394,14 @@
       </div>
 
       <div id="word-stage" class="word-stage">
-        <div class="roma-mode-badge">マルチローマ字対応（si/shi・ti/chi・tu/tsu・nn等OK）</div>
-        <div id="combo-badge" class="combo-badge">0 COMBO</div>
         <div id="word-jp" class="word-jp">準備中...</div>
         <div id="word-roma" class="word-roma"></div>
+        <div id="ime-alert" class="ime-alert hidden">⚠️ 日本語入力（あ）になっています！半角英数（A）に切り替えてください</div>
       </div>
 
       <div id="keyboard" class="keyboard"></div>
       <div style="text-align: center; font-size: 0.82rem; color: var(--text-muted);">
-        ※タイプミスするとスペース魔人の妨害で<strong>残り時間が -2秒 減少</strong>！普段通りのローマ字入力でOK！
+        ※半角英数モードで入力してください。連続コンボでSPゲージが100%になると必殺技<strong>「ストロングキープレス」</strong>が発動！
       </div>
     </section>
 
@@ -453,8 +423,7 @@
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <button id="btn-ending-next" type="button" class="btn">▶ 次へ</button>
           <button id="btn-retry" type="button" class="btn hidden">🔄 もう一度戦う</button>
-          <a id="btn-to-practice" href="practice.html" class="btn btn-sub hidden">⌨️ 5分間道場で特訓する</a>
-          <a id="btn-to-home" href="index.html?menu=1" class="btn hidden">🏠 ホームへもどる</a>
+          <a id="btn-to-home" href="index.html?menu=1" class="btn hidden">🏠 チャプター選択へもどる</a>
         </div>
       </div>
     </section>
@@ -463,116 +432,158 @@
   <div id="finisher-overlay" class="finisher-overlay hidden">
     <div style="font-size: 4rem;">⌨️⚡💥</div>
     <div class="finisher-title">ストロングキープレス！！</div>
-    <div class="finisher-sub">渾身の物理キーボード打撃で 45 ダメージ！！</div>
+    <div class="finisher-sub">必殺の物理キーボード打撃で 80 ダメージ！！</div>
   </div>
-
-  <input id="hidden-input" type="text" autocomplete="off" />
 
   <script src="js/words.js"></script>
   <script src="js/common.js"></script>
   <script>
     const BATTLE_TIME_LIMIT = 120;
     const MAX_ENEMY_HP = 300;
-    const MISS_TIME_PENALTY = 2;
-    const VIDEO_CACHE_VER = "?v=4";
+    const VIDEO_CACHE_VER = "?v=2";
 
-    /* js/words.js の WORD_LISTS.sec01（50問）から自動取得 */
-    const BATTLE_WORDS = (typeof WORD_LISTS !== "undefined" && Array.isArray(WORD_LISTS.sec01) && WORD_LISTS.sec01.length > 0)
-      ? WORD_LISTS.sec01
-      : [
-          { jp: "スペースキー", roma: "supe-suki-" },
-          { jp: "ストロングキープレス", roma: "sutoronguki-puresu" }
-        ];
+    const FALLBACK_SEC01_WORDS = [
+      { jp: "ホームポジション", roma: "ho-mupojisyon" },
+      { jp: "キーボード", roma: "ki-bo-do" },
+      { jp: "スペースキー", roma: "supe-suki-" },
+      { jp: "エンターキー", roma: "enta-ki-" },
+      { jp: "バックスペース", roma: "bakkusupe-su" },
+      { jp: "シフトキー", roma: "sifutoki-" },
+      { jp: "ローマ字入力", roma: "ro-mazinyuuryoku" },
+      { jp: "タイピング", roma: "taipingu" },
+      { jp: "ショートカット", roma: "syo-tokatto" },
+      { jp: "コピーアンドペースト", roma: "kopi-andope-suto" },
+      { jp: "パスワード", roma: "pasuwa-do" },
+      { jp: "ログイン", roma: "roguin" },
+      { jp: "ダウンロード", roma: "daunro-do" },
+      { jp: "インターネット", roma: "inta-netto" },
+      { jp: "ブラウザ", roma: "burauza" },
+      { jp: "ファイル保存", roma: "fairuhozon" },
+      { jp: "フォルダ整理", roma: "forudaseiri" },
+      { jp: "セキュリティ", roma: "sekyuriti" },
+      { jp: "情報モラル", roma: "zyouhoumoraru" },
+      { jp: "デジタル", roma: "dejitaru" },
+      { jp: "アナログ", roma: "anarogu" },
+      { jp: "アルゴリズム", roma: "arugorizumu" },
+      { jp: "プログラミング", roma: "puroguramingu" },
+      { jp: "シュンチャマン", roma: "syuntyaman" },
+      { jp: "ストロングキープレス", roma: "sutoronguki-puresu" }
+    ];
 
-    /* =========================================================
-       多様なローマ字入力パターン自動展開エンジン
-       （si/shi, ti/chi, tu/tsu, hu/fu, zi/ji, sya/sha, tya/cha, zya/ja, nn/n, 促音など対応）
-       ========================================================= */
-    function buildRomaVariants(baseRoma) {
-      const s = baseRoma.toLowerCase();
-      const rules = [
-        { pat: /^sh([auo])/, opts: (m) => [`sh${m[1]}`, `sy${m[1]}`, `sixy${m[1]}`, `shixy${m[1]}`] },
-        { pat: /^sy([auo])/, opts: (m) => [`sy${m[1]}`, `sh${m[1]}`, `sixy${m[1]}`, `shixy${m[1]}`] },
-        { pat: /^ch([auo])/, opts: (m) => [`ch${m[1]}`, `ty${m[1]}`, `cy${m[1]}`, `tixy${m[1]}`, `chixy${m[1]}`] },
-        { pat: /^ty([auo])/, opts: (m) => [`ty${m[1]}`, `ch${m[1]}`, `cy${m[1]}`, `tixy${m[1]}`, `chixy${m[1]}`] },
-        { pat: /^j([auo])/,  opts: (m) => [`j${m[1]}`, `zy${m[1]}`, `jy${m[1]}`, `zixy${m[1]}`, `jixy${m[1]}`] },
-        { pat: /^zy([auo])/, opts: (m) => [`zy${m[1]}`, `j${m[1]}`, `jy${m[1]}`, `zixy${m[1]}`, `jixy${m[1]}`] },
-        { pat: /^f([aieo])/, opts: (m) => [`f${m[1]}`, `hux${m[1]}`, `fux${m[1]}`] },
-        { pat: /^ti/,        opts: () => ["ti", "chi", "texi", "thi"] },
-        { pat: /^cch/,       opts: () => ["cch", "tch", "tt", "ltuch", "xtuch", "ltuty", "xtuty"] },
-        { pat: /^ssh/,       opts: () => ["ssh", "ssy", "ltush", "xtush", "ltusy", "xtusy"] },
-        { pat: /^([kstpgzdb])\1/, opts: (m) => {
-          const c = m[1];
-          return [`${c}${c}`, `ltu${c}`, `xtu${c}`, `ltsu${c}`];
-        }},
-        { pat: /^shi/,       opts: () => ["shi", "si", "ci"] },
-        { pat: /^si/,        opts: () => ["si", "shi", "ci"] },
-        { pat: /^chi/,       opts: () => ["chi", "ti"] },
-        { pat: /^tsu/,       opts: () => ["tsu", "tu"] },
-        { pat: /^tu/,        opts: () => ["tu", "tsu"] },
-        { pat: /^fu/,        opts: () => ["fu", "hu"] },
-        { pat: /^hu/,        opts: () => ["hu", "fu"] },
-        { pat: /^ji/,        opts: () => ["ji", "zi"] },
-        { pat: /^zi/,        opts: () => ["zi", "ji"] },
-        { pat: /^zu/,        opts: () => ["zu", "du"] },
-        { pat: /^ja/,        opts: () => ["ja", "zya", "jya"] },
-        { pat: /^ju/,        opts: () => ["ju", "zyu", "jyu"] },
-        { pat: /^jo/,        opts: () => ["jo", "zyo", "jyo"] },
-        { pat: /^nn/,        opts: () => ["nn", "xn"] },
-        { pat: /^n(?![aiueoyn])/, opts: () => ["n", "nn", "xn"] }
-      ];
+    const ROMA_EQUIVALENTS = [
+      ["shya", "sya", "sha"],
+      ["shyu", "syu", "shu"],
+      ["shye", "sye", "she"],
+      ["shyo", "syo", "sho"],
+      ["shi", "si"],
+      ["chya", "tya", "cha"],
+      ["chyu", "tyu", "chu"],
+      ["chye", "tye", "che"],
+      ["chyo", "tyo", "cho"],
+      ["chi", "ti"],
+      ["tsu", "tu"],
+      ["fu", "hu"],
+      ["jya", "zya", "ja"],
+      ["jyu", "zyu", "ju"],
+      ["jye", "zye", "je"],
+      ["jyo", "zyo", "jo"],
+      ["ji", "zi"]
+    ];
 
-      let variants = [""];
-      let idx = 0;
+    function matchFlexibleRoma(typedSoFar, remainingTarget, nextChar) {
+      if (
+        nextChar === "n" &&
+        typedSoFar.endsWith("n") &&
+        !typedSoFar.endsWith("nn") &&
+        remainingTarget.length > 0 &&
+        !/^[aiueoyn]/.test(remainingTarget)
+      ) {
+        return { matched: true, updatedRemaining: remainingTarget };
+      }
 
-      while (idx < s.length) {
-        const sub = s.slice(idx);
-        let matched = false;
+      if (remainingTarget.startsWith(nextChar)) {
+        let nextRem = remainingTarget.slice(1);
+        if (
+          nextChar === "n" &&
+          nextRem.startsWith("n") &&
+          nextRem.length > 1 &&
+          !/^[aiueoyn]/.test(nextRem.slice(1))
+        ) {
+          nextRem = nextRem.slice(1);
+        }
+        return { matched: true, updatedRemaining: nextRem };
+      }
 
-        for (const r of rules) {
-          const m = sub.match(r.pat);
-          if (m) {
-            const choices = r.opts(m);
-            const nextVariants = [];
-            for (const v of variants) {
-              for (const ch of choices) {
-                nextVariants.push(v + ch);
+      for (const group of ROMA_EQUIVALENTS) {
+        for (const variant of group) {
+          if (remainingTarget.startsWith(variant)) {
+            const tail = remainingTarget.slice(variant.length);
+            for (const alt of group) {
+              if (alt !== variant && alt.startsWith(nextChar)) {
+                return { matched: true, updatedRemaining: alt.slice(1) + tail };
               }
             }
-            variants = nextVariants.slice(0, 64);
-            idx += m[0].length;
-            matched = true;
-            break;
           }
         }
+      }
 
-        if (!matched) {
-          const ch = s[idx];
-          variants = variants.map(v => v + ch);
-          idx++;
+      for (const prevLen of [1, 2]) {
+        if (typedSoFar.length >= prevLen) {
+          const typedPrefix = typedSoFar.slice(-prevLen);
+          for (const group of ROMA_EQUIVALENTS) {
+            for (const variant of group) {
+              if (variant.startsWith(typedPrefix) && remainingTarget.startsWith(variant.slice(prevLen))) {
+                const tail = remainingTarget.slice(variant.length - prevLen);
+                for (const alt of group) {
+                  if (alt.startsWith(typedPrefix + nextChar)) {
+                    return {
+                      matched: true,
+                      updatedRemaining: alt.slice(prevLen + 1) + tail
+                    };
+                  }
+                }
+              }
+            }
+          }
         }
       }
-      return Array.from(new Set(variants));
+
+      return { matched: false, updatedRemaining: remainingTarget };
+    }
+
+    function getSec01WordList() {
+      if (typeof WORD_LISTS !== "undefined") {
+        if (Array.isArray(WORD_LISTS.sec01) && WORD_LISTS.sec01.length > 0) {
+          return [...WORD_LISTS.sec01];
+        }
+        const merged = [
+          ...(WORD_LISTS.beginner || []),
+          ...(WORD_LISTS.intermediate || []),
+          ...(WORD_LISTS.advanced || [])
+        ];
+        if (merged.length > 0) return merged;
+      }
+      return [...FALLBACK_SEC01_WORDS];
     }
 
     const INTRO_SCENES = [
       {
-        visual: "👾⌨️",
+        visual: "👾⌨️💀",
         speaker: "スペース魔人",
         isEnemy: true,
-        text: "「ガハハハ！新入生どもめ、パソコン室のキーボードをすべて『スペースキー』に改造してやったぞ！文字など一生打てんわ！」"
+        text: "「グハハハ！俺はキーボードの『スペースキー』以外を封印するスペース魔人だ！人差し指1本でポチポチ打つがいい！」"
       },
       {
         visual: "📱✨🦸‍♂️",
         speaker: "はたなかしゅんすけ",
         isEnemy: false,
-        text: "「そうはさせるか！Ueo pad（うえおぱっど）起動！……シュンチャマン・ダウンロード！！」"
+        text: "「そうはさせるか！Ueo pad、起動！……シュンチャマン・ダウンロード！！」"
       },
       {
         visual: "💖⚡🦸‍♂️",
         speaker: "情報戦隊シュンチャマン",
         isEnemy: false,
-        text: "「スペース魔人の装甲は硬いぞ！120秒以内に正確なローマ字を叩き込み、必殺技『ストロングキープレス』で撃破するんだ！」"
+        text: "「FとJのホームポジションから繰り出す高速タイピングの力、見せてやる！バトル開始だ！！」"
       }
     ];
 
@@ -581,72 +592,36 @@
         visual: "⌨️💥👾",
         speaker: "情報戦隊シュンチャマン",
         isEnemy: false,
-        text: "「とどめだぁぁ！必殺――『ストロングキープレス』！！（ドゴォォォン！！）」"
+        text: "「これでフィニッシュだ！必殺――『ストロングキープレス』！！（ドゴォォォン！！）」"
       },
       {
-        visual: "😵💫💨",
+        visual: "😵💫💥",
         speaker: "スペース魔人",
         isEnemy: true,
-        text: "「ぐわぁぁ！物理的な打撃力が強すぎるぅぅ……！（バタン）」"
+        text: "「グギャァァ！物理キーボードで直接殴るなんて反則だぁぁ……！（ドスン）」"
       },
       {
-        visual: "🙇‍♂️💦⌨️",
+        visual: "🙇‍♂️💦🏫",
         speaker: "はたなかしゅんすけ（オチ）",
         isEnemy: false,
-        text: "「やったぜ大勝利！……って、うわあああ！気合を入れすぎて学校の備品キーボードが真っ二つに割れたぁ！……このあと職員室でめちゃくちゃ怒られました。」"
+        text: "「やったぜ大勝利！……って、しまったぁ！必殺技に気合を入れすぎて学校のパソコン室のキーボードを真っ二つに叩き割ってしまったぁ！……職員室でめちゃくちゃ怒られました。」"
       }
     ];
 
     const LOSE_SCENES = [
       {
-        visual: "👾⬜⬜⬜",
+        visual: "👾⏰😂",
         speaker: "スペース魔人",
         isEnemy: true,
-        text: "「時間切れだガハハ！見ろ、お前のパソコンもすべてスペースキーになったぞ！」"
+        text: "「タイムアップだグハハハ！お前のレポート提出もスペースキーだけで空白にしてやったぞ！」"
       },
       {
-        visual: "😱⬜⬜⬜",
+        visual: "😱💦⌨️",
         speaker: "情報戦隊シュンチャマン",
         isEnemy: false,
-        text: "「しまったぁ！何を打っても『　　　　　』の空白しか入力できない……！5分間タイピング道場で腕を磨いてリベンジだ！」"
+        text: "「くそっ、指がもつれてしまった……！5分間タイピング道場で特訓して必ずリベンジするぞ！」"
       }
     ];
-
-    const AudioHelper = {
-      isMuted: false,
-      ctx: null,
-      play(type) {
-        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
-          ShunchaSystem.playSE(type);
-          return;
-        }
-        if (this.isMuted) return;
-        try {
-          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-          if (this.ctx.state === "suspended") this.ctx.resume();
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.frequency.setValueAtTime(type === "miss" ? 130 : 700, now);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.start(now);
-          osc.stop(now + 0.1);
-        } catch (e) {}
-      },
-      getChar(e) {
-        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.getCharFromKeyEvent) {
-          return ShunchaSystem.getCharFromKeyEvent(e);
-        }
-        if (e.code && e.code.startsWith("Key")) return e.code.slice(3).toLowerCase();
-        if (e.code && e.code.startsWith("Digit")) return e.code.slice(5);
-        if (e.code === "Minus" || e.key === "-" || e.key === "ー") return "-";
-        if (e.key && e.key.length === 1 && /^[a-zA-Z0-9-]$/.test(e.key)) return e.key.toLowerCase();
-        return null;
-      }
-    };
 
     let introIndex = 0;
     let endingScenes = [];
@@ -660,9 +635,8 @@
 
     let wordPool = [];
     let currentWord = null;
-    let activeVariants = [];
-    let typedSoFar = "";
-    let displayRoma = "";
+    let typedRoma = "";
+    let remainingRoma = "";
 
     const KB_LAYOUT = [
       ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"],
@@ -671,7 +645,20 @@
       ["z", "x", "c", "v", "b", "n", "m"]
     ];
 
-    /* 動画プレイヤーのセットアップ */
+    function setImeWarning(isImeOn) {
+      const badge = document.getElementById("focus-badge");
+      const alertEl = document.getElementById("ime-alert");
+      if (isImeOn) {
+        badge.textContent = "日本語入力中 (半角英数にしてね)";
+        badge.className = "badge badge-warn";
+        if (alertEl) alertEl.classList.remove("hidden");
+      } else {
+        badge.textContent = "半角英数 OK";
+        badge.className = "badge badge-ready";
+        if (alertEl) alertEl.classList.add("hidden");
+      }
+    }
+
     function setupVideoPlayer(videoEl, tapOverlayEl, novelEl, srcUrl, onComplete) {
       novelEl.classList.add("hidden");
       tapOverlayEl.classList.add("hidden");
@@ -740,35 +727,9 @@
 
     document.getElementById("btn-intro-skip").addEventListener("click", startBattle);
 
-    function buildKeyboard() {
-      const kb = document.getElementById("keyboard");
-      kb.innerHTML = "";
-      KB_LAYOUT.forEach(row => {
-        const rowDiv = document.createElement("div");
-        rowDiv.className = "kb-row";
-        row.forEach(k => {
-          const cap = document.createElement("div");
-          cap.className = "key-cap";
-          if (k === "f" || k === "j") cap.classList.add("home-key");
-          cap.dataset.key = k;
-          cap.textContent = k.toUpperCase();
-          rowDiv.appendChild(cap);
-        });
-        kb.appendChild(rowDiv);
-      });
-    }
-
-    function highlightNextKey() {
-      document.querySelectorAll(".key-cap").forEach(el => el.classList.remove("active-key"));
-      if (!displayRoma || typedSoFar.length >= displayRoma.length) return;
-      const nextChar = displayRoma[typedSoFar.length].toLowerCase();
-      const targetCap = document.querySelector(`.key-cap[data-key="${nextChar}"]`);
-      if (targetCap) targetCap.classList.add("active-key");
-    }
-
     function startBattle() {
-      const introVideo = document.getElementById("intro-video");
-      introVideo.pause();
+      if (document.activeElement) document.activeElement.blur();
+      document.getElementById("intro-video").pause();
 
       document.getElementById("screen-intro").classList.add("hidden");
       document.getElementById("screen-ending").classList.add("hidden");
@@ -783,14 +744,14 @@
       spGauge = 0;
       combo = 0;
       isBattleActive = true;
+      setImeWarning(false);
 
-      wordPool = [...BATTLE_WORDS];
+      wordPool = getSec01WordList();
       shuffleArray(wordPool);
 
       buildKeyboard();
       updateBattleUI();
-      nextWord();
-      focusInput();
+      nextBattleWord();
 
       clearInterval(timerId);
       timerId = setInterval(() => {
@@ -800,27 +761,49 @@
       }, 1000);
     }
 
-    function nextWord() {
+    function buildKeyboard() {
+      const kb = document.getElementById("keyboard");
+      kb.innerHTML = "";
+      KB_LAYOUT.forEach(row => {
+        const div = document.createElement("div");
+        div.className = "kb-row";
+        row.forEach(k => {
+          const cap = document.createElement("div");
+          cap.className = "key-cap";
+          if (k === "f" || k === "j") cap.classList.add("home-key");
+          cap.dataset.key = k;
+          cap.textContent = k.toUpperCase();
+          div.appendChild(cap);
+        });
+        kb.appendChild(div);
+      });
+    }
+
+    function nextBattleWord() {
       if (wordPool.length === 0) {
-        wordPool = [...BATTLE_WORDS];
+        wordPool = getSec01WordList();
         shuffleArray(wordPool);
       }
       currentWord = wordPool.pop();
-      typedSoFar = "";
-      activeVariants = buildRomaVariants(currentWord.roma);
-      displayRoma = activeVariants[0] || currentWord.roma.toLowerCase();
-      renderWord();
-      highlightNextKey();
+      typedRoma = "";
+      remainingRoma = currentWord.roma.toLowerCase();
+      renderBattleWord();
     }
 
-    function renderWord() {
+    function renderBattleWord() {
+      if (!currentWord) return;
       document.getElementById("word-jp").textContent = currentWord.jp;
-      const len = typedSoFar.length;
-      const done = displayRoma.slice(0, len);
-      const next = displayRoma[len] || "";
-      const todo = displayRoma.slice(len + 1);
+      const done = typedRoma;
+      const next = remainingRoma[0] || "";
+      const todo = remainingRoma.slice(1);
       document.getElementById("word-roma").innerHTML =
         `<span class="roma-done">${done}</span><span class="roma-next">${next}</span><span class="roma-todo">${todo}</span>`;
+
+      document.querySelectorAll(".key-cap").forEach(el => el.classList.remove("active-key"));
+      if (next) {
+        const cap = document.querySelector(`.key-cap[data-key="${next.toLowerCase()}"]`);
+        if (cap) cap.classList.add("active-key");
+      }
     }
 
     function updateBattleUI() {
@@ -835,22 +818,82 @@
 
       document.getElementById("sp-text").textContent = Math.min(100, spGauge);
       document.getElementById("sp-bar").style.width = `${Math.min(100, spGauge)}%`;
-      document.getElementById("combo-badge").textContent = `${combo} COMBO`;
     }
 
-    function showTimePenalty() {
-      const box = document.getElementById("timer-box");
-      const pop = document.createElement("div");
-      pop.className = "penalty-pop";
-      pop.textContent = `-${MISS_TIME_PENALTY}秒`;
-      box.appendChild(pop);
-      setTimeout(() => pop.remove(), 650);
-    }
+    window.addEventListener("keydown", (e) => {
+      if (!isBattleActive || !currentWord) return;
+      if (e.key === "Tab" || e.key === "Escape") return;
+
+      // 日本語IME変換中は入力をブロック
+      if (e.isComposing || e.key === "Process" || e.keyCode === 229) {
+        e.preventDefault();
+        setImeWarning(true);
+        return;
+      }
+
+      if (!e.key || e.key.length !== 1 || !/^[a-zA-Z0-9-]$/.test(e.key)) {
+        return;
+      }
+
+      setImeWarning(false);
+      e.preventDefault();
+      const typedChar = e.key.toLowerCase();
+
+      const res = matchFlexibleRoma(typedRoma, remainingRoma, typedChar);
+      if (res.matched) {
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+          ShunchaSystem.playSE("type");
+        }
+        typedRoma += typedChar;
+        remainingRoma = res.updatedRemaining;
+        combo++;
+        spGauge = Math.min(100, spGauge + 4);
+        enemyHp = Math.max(0, enemyHp - 3);
+
+        if (enemyHp <= 0) {
+          updateBattleUI();
+          endBattle(true);
+          return;
+        }
+
+        if (spGauge >= 100) {
+          triggerStrongKeyPress();
+          return;
+        }
+
+        if (remainingRoma.length === 0) {
+          if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+            ShunchaSystem.playSE("clear");
+          }
+          enemyHp = Math.max(0, enemyHp - 12);
+          updateBattleUI();
+          if (enemyHp <= 0) {
+            endBattle(true);
+            return;
+          }
+          nextBattleWord();
+        } else {
+          renderBattleWord();
+          updateBattleUI();
+        }
+      } else {
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+          ShunchaSystem.playSE("miss");
+        }
+        combo = 0;
+        const stage = document.getElementById("word-stage");
+        stage.classList.remove("shake");
+        void stage.offsetWidth;
+        stage.classList.add("shake");
+      }
+    });
 
     function triggerStrongKeyPress() {
-      AudioHelper.play("finish");
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+        ShunchaSystem.playSE("finish");
+      }
       spGauge = 0;
-      enemyHp = Math.max(0, enemyHp - 45);
+      enemyHp = Math.max(0, enemyHp - 80);
 
       const overlay = document.getElementById("finisher-overlay");
       overlay.classList.remove("hidden");
@@ -859,63 +902,14 @@
         updateBattleUI();
         if (enemyHp <= 0) {
           endBattle(true);
-        } else if (isBattleActive && typeof ShunchaSystem !== "undefined" && ShunchaSystem.startGameBGM) {
-          ShunchaSystem.startGameBGM();
-        }
-      }, 1050);
-    }
-
-    window.addEventListener("keydown", (e) => {
-      if (!isBattleActive) return;
-      if (e.key === "Tab" || e.key === "Escape") return;
-
-      const typedChar = AudioHelper.getChar(e);
-      if (!typedChar) return;
-      e.preventDefault();
-
-      const candidate = typedSoFar + typedChar;
-      const matching = activeVariants.filter(v => v.startsWith(candidate));
-
-      if (matching.length > 0) {
-        AudioHelper.play("type");
-        typedSoFar = candidate;
-        activeVariants = matching;
-        displayRoma = activeVariants[0];
-        combo++;
-        spGauge = Math.min(100, spGauge + 3);
-
-        if (activeVariants.includes(typedSoFar)) {
-          AudioHelper.play("clear");
-          const dmg = Math.max(12, typedSoFar.length);
-          enemyHp = Math.max(0, enemyHp - dmg);
-          updateBattleUI();
-
-          if (enemyHp <= 0) {
-            endBattle(true);
-            return;
+        } else if (isBattleActive) {
+          if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.startGameBGM) {
+            ShunchaSystem.startGameBGM();
           }
-          if (spGauge >= 100) triggerStrongKeyPress();
-          nextWord();
-        } else {
-          renderWord();
-          highlightNextKey();
-          updateBattleUI();
+          nextBattleWord();
         }
-      } else {
-        AudioHelper.play("miss");
-        combo = 0;
-        timeLeft = Math.max(0, timeLeft - MISS_TIME_PENALTY);
-        showTimePenalty();
-        updateBattleUI();
-
-        const stage = document.getElementById("word-stage");
-        stage.classList.remove("shake");
-        void stage.offsetWidth;
-        stage.classList.add("shake");
-
-        if (timeLeft <= 0) endBattle(false);
-      }
-    });
+      }, 1100);
+    }
 
     function endBattle(isWin) {
       clearInterval(timerId);
@@ -934,11 +928,13 @@
       const novel = document.getElementById("ending-novel");
 
       document.getElementById("btn-ending-next").classList.add("hidden");
-      showEndingActions(isWin);
+      showEndingActions();
 
       let videoPath = "";
       if (isWin) {
-        AudioHelper.play("finish");
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+          ShunchaSystem.playSE("finish");
+        }
         badge.textContent = "STAGE CLEAR!（第1章突破）";
         if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.saveClear) {
           ShunchaSystem.saveClear("sec01");
@@ -952,7 +948,9 @@
         endingScenes = WIN_SCENES;
         videoPath = "assets/videos/sec01_win.mp4";
       } else {
-        AudioHelper.play("miss");
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+          ShunchaSystem.playSE("miss");
+        }
         badge.textContent = "TIME UP...（ミッション失敗）";
         endingScenes = LOSE_SCENES;
         videoPath = "assets/videos/sec01_lose.mp4";
@@ -966,11 +964,11 @@
         tapOverlay.classList.add("hidden");
         novel.classList.remove("hidden");
         document.getElementById("btn-ending-next").classList.remove("hidden");
-        renderEndingScene(isWin);
+        renderEndingScene();
       };
     }
 
-    function renderEndingScene(isWin) {
+    function renderEndingScene() {
       const s = endingScenes[endingIndex];
       document.getElementById("ending-visual").textContent = s.visual;
       const spEl = document.getElementById("ending-speaker");
@@ -980,19 +978,18 @@
 
       if (endingIndex >= endingScenes.length - 1) {
         document.getElementById("btn-ending-next").classList.add("hidden");
-        showEndingActions(isWin);
+        showEndingActions();
       }
     }
 
-    function showEndingActions(isWin) {
+    function showEndingActions() {
       document.getElementById("btn-retry").classList.remove("hidden");
       document.getElementById("btn-to-home").classList.remove("hidden");
-      if (!isWin) document.getElementById("btn-to-practice").classList.remove("hidden");
     }
 
     document.getElementById("btn-ending-next").addEventListener("click", () => {
       endingIndex++;
-      renderEndingScene(enemyHp <= 0);
+      renderEndingScene();
     });
 
     document.getElementById("btn-retry").addEventListener("click", () => {
@@ -1000,26 +997,9 @@
       startBattle();
     });
 
-    const hiddenInput = document.getElementById("hidden-input");
-    const focusBadge = document.getElementById("focus-badge");
-
-    function focusInput() { hiddenInput.focus(); }
-    hiddenInput.addEventListener("focus", () => {
-      focusBadge.textContent = "KEY READY";
-      focusBadge.className = "badge badge-ready";
-    });
-    hiddenInput.addEventListener("blur", () => {
-      focusBadge.textContent = "画面をクリック！";
-      focusBadge.className = "badge badge-warn";
-    });
-
     document.getElementById("mute-btn").addEventListener("click", function () {
       if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.toggleMute) {
         ShunchaSystem.toggleMute(this);
-        AudioHelper.isMuted = ShunchaSystem.isMuted;
-      } else {
-        AudioHelper.isMuted = !AudioHelper.isMuted;
-        this.textContent = AudioHelper.isMuted ? "🔇 サウンドOFF" : "🔊 サウンドON";
       }
     });
 
@@ -1030,11 +1010,7 @@
       }
     }
 
-    document.getElementById("main-container").addEventListener("click", focusInput);
-    window.addEventListener("load", () => {
-      initIntro();
-      focusInput();
-    });
+    window.addEventListener("load", initIntro);
   </script>
 </body>
 </html>
