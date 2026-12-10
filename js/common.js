@@ -1,5 +1,5 @@
 /* =========================================================
-   情報戦隊シュンチャマン サイバーバトルゲーム 共通JS（必殺技時もBGM継続版）
+   情報戦隊シュンチャマン サイバーバトルゲーム 共通JS（選択画面固定BGM対応版）
    ========================================================= */
 
 const ShunchaSystem = {
@@ -10,12 +10,20 @@ const ShunchaSystem = {
   bgmAudio: null,
   bgmStarted: false,
   isPlayingGame: false,
+  bgmMode: "none", // "none" | "menu" | "game"
   currentTrackIndex: -1,
   bgmBarEl: null,
   bgmTitleEl: null,
+  bgmNextBtnEl: null,
   bgmToggleBtnEl: null,
 
-  // 曲リスト（weight の数値が大きいほど選ばれやすい：3 : 1 : 1 : 1 ＝ 50% : 各16.7%）
+  // ゲーム選択画面（ホーム）用の固定BGM（あとから assets/audio/menu.mp3 を配置）
+  MENU_BGM: {
+    title: "出撃待機・メニューBGM",
+    src: "assets/audio/menu.mp3"
+  },
+
+  // バトル・道場用の曲リスト（weight の数値が大きいほど選ばれやすい）
   BGM_TRACKS: [
     {
       title: "リズムに乗ってタイピング (5分間)",
@@ -52,7 +60,7 @@ const ShunchaSystem = {
     }
   },
 
-  // BGMプレイヤーの初期化（バーはゲーム開始まで非表示）
+  // BGMプレイヤーの初期化
   initBGM() {
     if (this.bgmAudio) return;
 
@@ -60,15 +68,23 @@ const ShunchaSystem = {
     this.bgmAudio.volume = 0.35;
     this.bgmAudio.preload = "auto";
 
-    // 1曲終わったら次の曲へ重み付きランダム再生（ゲーム中のみ）
+    // 1曲終わったときの挙動（メニューならループ、ゲーム中なら次の曲へランダム再生）
     this.bgmAudio.addEventListener("ended", () => {
-      if (this.isPlayingGame) {
+      if (this.bgmMode === "menu") {
+        this.bgmAudio.currentTime = 0;
+        if (!this.isMuted) {
+          this.bgmAudio.play().catch(() => {});
+        }
+      } else if (this.isPlayingGame && this.bgmMode === "game") {
         this.playNextBGM();
       }
     });
 
     this.bgmAudio.addEventListener("error", () => {
-      if (this.bgmTitleEl) {
+      if (this.bgmMode === "menu") {
+        // まだ menu.mp3 が未作成のときはバーを静かに隠す
+        if (this.bgmBarEl) this.bgmBarEl.style.display = "none";
+      } else if (this.bgmTitleEl) {
         this.bgmTitleEl.textContent = "⚠️ 音源読込エラー";
       }
     });
@@ -76,7 +92,7 @@ const ShunchaSystem = {
     this.mountBGMBar();
   },
 
-  // 画面右下にBGMミニコントローラーを作成（初期状態は非表示）
+  // 画面右下にBGMミニコントローラーを作成
   mountBGMBar() {
     if (this.bgmBarEl || !document.body) return;
 
@@ -126,7 +142,9 @@ const ShunchaSystem = {
       "white-space: nowrap"
     ].join(";");
     nextBtn.addEventListener("click", () => {
-      this.playNextBGM();
+      if (this.bgmMode === "game") {
+        this.playNextBGM();
+      }
     });
 
     const muteBtn = document.createElement("button");
@@ -154,7 +172,38 @@ const ShunchaSystem = {
 
     this.bgmBarEl = bar;
     this.bgmTitleEl = titleSpan;
+    this.bgmNextBtnEl = nextBtn;
     this.bgmToggleBtnEl = muteBtn;
+  },
+
+  // ゲーム選択画面（ホーム）用の固定BGMを再生（曲変更ボタンは非表示）
+  startMenuBGM() {
+    this.initBGM();
+    if (!this.bgmAudio) return;
+
+    this.bgmMode = "menu";
+    this.isPlayingGame = false;
+    this.bgmStarted = true;
+    this.currentTrackIndex = -1;
+
+    if (this.bgmNextBtnEl) {
+      this.bgmNextBtnEl.style.display = "none";
+    }
+    if (this.bgmTitleEl) {
+      this.bgmTitleEl.textContent = `♪ ${this.MENU_BGM.title}`;
+    }
+    if (this.bgmBarEl) {
+      this.bgmBarEl.style.display = "flex";
+    }
+
+    if (!this.bgmAudio.src.endsWith(this.MENU_BGM.src)) {
+      this.bgmAudio.src = this.MENU_BGM.src;
+    }
+    this.bgmAudio.loop = true;
+
+    if (!this.isMuted) {
+      this.bgmAudio.play().catch(() => {});
+    }
   },
 
   // 重み付きランダムで次の曲を選んでセット
@@ -180,6 +229,7 @@ const ShunchaSystem = {
 
     this.currentTrackIndex = nextIndex;
     const track = this.BGM_TRACKS[nextIndex];
+    this.bgmAudio.loop = false;
     this.bgmAudio.src = track.src;
 
     if (this.bgmTitleEl) {
@@ -189,6 +239,10 @@ const ShunchaSystem = {
 
   // 重み付きランダムで次のBGMを抽選・再生
   playNextBGM() {
+    this.bgmMode = "game";
+    if (this.bgmNextBtnEl) {
+      this.bgmNextBtnEl.style.display = "inline-block";
+    }
     this.pickRandomTrack();
     this.bgmStarted = true;
     this.isPlayingGame = true;
@@ -200,10 +254,14 @@ const ShunchaSystem = {
     }
   },
 
-  // ゲーム開始時にBGMをスタート＆ミニバー表示
+  // バトル・道場開始時にランダムBGMをスタート＆ミニバー表示
   startGameBGM() {
     this.initBGM();
+    this.bgmMode = "game";
     this.isPlayingGame = true;
+    if (this.bgmNextBtnEl) {
+      this.bgmNextBtnEl.style.display = "inline-block";
+    }
     if (this.bgmBarEl) {
       this.bgmBarEl.style.display = "flex";
     }
@@ -214,8 +272,9 @@ const ShunchaSystem = {
     }
   },
 
-  // 選択画面や終了・クリア画面でBGMを完全停止＆ミニバー非表示
+  // 終了・クリア画面などでBGMを完全停止＆ミニバー非表示
   stopBGM() {
+    this.bgmMode = "none";
     this.isPlayingGame = false;
     this.bgmStarted = false;
     if (this.bgmAudio) {
@@ -227,11 +286,10 @@ const ShunchaSystem = {
     }
   },
 
-  // 効果音再生（プログラム生成：type = 'type' | 'miss' | 'clear' | 'finish'）
+  // 効果音再生
   playSE(type) {
-    // タイピング入力中のみBGMを自動再生（選択画面等では鳴らさない）
     if (type === "type" || type === "miss" || type === "clear") {
-      if (!this.isPlayingGame) {
+      if (this.bgmMode === "game" && !this.isPlayingGame) {
         this.startGameBGM();
       }
     }
@@ -295,13 +353,13 @@ const ShunchaSystem = {
     if (this.bgmAudio) {
       if (this.isMuted) {
         this.bgmAudio.pause();
-      } else if (this.isPlayingGame && this.bgmStarted) {
+      } else if ((this.bgmMode === "menu" || this.isPlayingGame) && this.bgmStarted) {
         this.bgmAudio.play().catch(() => {});
       }
     }
   },
 
-  // 物理キーコード（e.code）から半角英数字・ハイフンを取得（日本語IME対策）
+  // 物理キーコード（e.code）から半角英数字・ハイフンを取得
   getCharFromKeyEvent(e) {
     if (e.code && e.code.startsWith("Key")) {
       return e.code.slice(3).toLowerCase();
@@ -318,7 +376,7 @@ const ShunchaSystem = {
     return null;
   },
 
-  // クリア状態の保存・取得（今後の全10章でも共通使用）
+  // クリア状態の保存・取得
   saveClear(chapterId) {
     try {
       const data = JSON.parse(localStorage.getItem("shunchaman_progress") || "{}");
@@ -339,7 +397,7 @@ const ShunchaSystem = {
   }
 };
 
-// バトル画面や道場で「スタート」系ボタンが押された瞬間にゲームBGMを開始し、「戻る/選択画面」系で停止する
+// バトル画面や道場で「スタート」系ボタンが押された瞬間にランダムBGMを開始し、「戻る/選択画面」系で停止する
 window.addEventListener("DOMContentLoaded", () => {
   const path = window.location.pathname;
   if (path.includes("sec") || path.includes("practice")) {
