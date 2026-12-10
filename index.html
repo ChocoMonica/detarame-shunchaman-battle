@@ -634,7 +634,7 @@
   <script src="js/common.js"></script>
   <script>
     const VIDEO_CACHE_VER = "?v=1";
-    const IDLE_DEMO_SECONDS = 60; // 1分（60秒）放置でデモ再生
+    const IDLE_DEMO_SECONDS = 20; // 20秒放置でデモ再生
     const EXTRA_DEMO_VIDEO = "assets/videos/shunchamanop.mp4"; // 放置デモ用のOP動画1本
 
     function handleTitlePhotoError(imgEl) {
@@ -1016,7 +1016,7 @@
     });
 
     /* =========================================================
-       タイトル画面 放置デモムービー機能（60秒放置・2パターンランダム再生）
+       タイトル画面 放置デモムービー機能（20秒放置・2パターンランダム再生）
        ========================================================= */
     let idleTimerId = null;
     let isDemoPlaying = false;
