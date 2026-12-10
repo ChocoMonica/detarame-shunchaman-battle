@@ -91,9 +91,8 @@
     }
     .badge-pink { background: rgba(255,42,133,0.2); border: 1px solid var(--pink-main); color: var(--pink-light); }
     .badge-ready { background: rgba(0,240,255,0.15); border: 1px solid var(--cyan-accent); color: var(--cyan-accent); }
-    .badge-warn { background: rgba(255,230,0,0.2); border: 1px solid var(--yellow-accent); color: var(--yellow-accent); }
+    .badge-warn { background: rgba(255,59,59,0.25); border: 1px solid #ff3b3b; color: #ff8a8a; }
 
-    /* コース選択 */
     .course-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -125,7 +124,6 @@
       line-height: 1.5;
     }
 
-    /* プレイ画面 */
     .play-section {
       display: flex;
       flex-direction: column;
@@ -198,6 +196,18 @@
     }
     .roma-todo {
       color: #7d6b94;
+    }
+
+    .ime-alert {
+      margin-top: 12px;
+      display: inline-block;
+      background: rgba(255, 59, 59, 0.2);
+      border: 1px solid #ff3b3b;
+      color: #fca5a5;
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 999px;
     }
 
     .shake { animation: shakeAnim 0.2s; }
@@ -284,21 +294,13 @@
       display: block;
       margin-bottom: 4px;
     }
-
-    #hidden-input {
-      position: fixed;
-      opacity: 0;
-      pointer-events: none;
-      top: 0;
-      left: 0;
-    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="site-title">情報戦隊<span>シュンチャマン</span>｜5分間タイピング道場</div>
     <div class="header-controls">
-      <span id="focus-badge" class="badge badge-ready">KEY READY</span>
+      <span id="focus-badge" class="badge badge-ready">半角英数 OK</span>
       <button id="mute-btn" type="button" class="btn btn-sub">🔊 サウンドON</button>
       <a href="index.html?menu=1" class="btn btn-sub">🏠 ホームへ</a>
     </div>
@@ -311,7 +313,7 @@
       <h2 style="margin-top: 10px; font-size: 1.5rem;">コースを選んでタイピング訓練を始めよう！</h2>
       <p style="color: var(--text-muted); margin-top: 6px; line-height: 1.6;">
         制限時間は<strong>5分間（300秒）</strong>！画面下のキーボードガイドを見ながら、焦らず正確に入力しよう。<br>
-        ※<strong>si / shi</strong>、<strong>syo / sho</strong>、<strong>ti / chi</strong>、<strong>tu / tsu</strong>、<strong>hu / fu</strong> などのローマ字表記ゆれにも対応！
+        ※キーボードを<strong>半角英数（A）</strong>に切り替えてスタート！
       </p>
 
       <div class="course-grid">
@@ -359,12 +361,13 @@
       <div id="word-stage" class="word-stage">
         <div id="word-jp" class="word-jp">準備中...</div>
         <div id="word-roma" class="word-roma"></div>
+        <div id="ime-alert" class="ime-alert hidden">⚠️ 日本語入力（あ）になっています！半角英数（A）に切り替えてください</div>
       </div>
 
       <div id="keyboard" class="keyboard"></div>
 
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <span style="color: var(--text-muted); font-size: 0.85rem;">※日本語入力がONのままでもそのまま打てます（反応しない時は画面をクリック）</span>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">※半角英数モードで入力してください</span>
         <button id="btn-finish-early" type="button" class="btn btn-sub">⏹ 途中で終了して結果を見る</button>
       </div>
     </section>
@@ -407,12 +410,10 @@
     </section>
   </main>
 
-  <input id="hidden-input" type="text" autocomplete="off" />
-
   <script src="js/words.js"></script>
   <script src="js/common.js"></script>
   <script>
-    const TIME_LIMIT = 300; // 5分間 = 300秒
+    const TIME_LIMIT = 300;
 
     const FALLBACK_WORDS = {
       beginner: [
@@ -460,7 +461,6 @@
       C: { minKeys: 0,   title: "RANK C（トレーニング完了！）", message: "5分間やり切ったことが大きな一歩だ！焦らず1文字ずつ正確に打っていこう！" }
     };
 
-    /* ローマ字表記ゆれ（si/shi, syo/sho, ti/chi, tu/tsu, hu/fu, zi/ji, n/nn）対応エンジン */
     const ROMA_EQUIVALENTS = [
       ["shya", "sya", "sha"],
       ["shyu", "syu", "shu"],
@@ -482,7 +482,6 @@
     ];
 
     function matchFlexibleRoma(typedSoFar, remainingTarget, nextChar) {
-      // 直前に "n" 1文字だけで「ん」を通過した直後に、続けて "n" を打った場合（nn入力の2打目）を許容
       if (
         nextChar === "n" &&
         typedSoFar.endsWith("n") &&
@@ -493,10 +492,8 @@
         return { matched: true, updatedRemaining: remainingTarget };
       }
 
-      // 通常一致
       if (remainingTarget.startsWith(nextChar)) {
         let nextRem = remainingTarget.slice(1);
-        // "nn" の1文字目 "n" を打ったとき、後ろが母音・y・n 以外なら1打の "n" だけでも確定できるようにする
         if (
           nextChar === "n" &&
           nextRem.startsWith("n") &&
@@ -508,7 +505,6 @@
         return { matched: true, updatedRemaining: nextRem };
       }
 
-      // 代替ローマ字（si/shi, sho/syo, chi/ti, tsu/tu, fu/hu, ji/zi など）の一致チェック
       for (const group of ROMA_EQUIVALENTS) {
         for (const variant of group) {
           if (remainingTarget.startsWith(variant)) {
@@ -522,7 +518,6 @@
         }
       }
 
-      // すでに1文字目（s, c, t, f, j, z）を打った直後の2文字目以降の揺れ（例: "s"入力後に "i" で shi -> si に切替、または "h" で si -> shi に切替）
       for (const prevLen of [1, 2]) {
         if (typedSoFar.length >= prevLen) {
           const typedPrefix = typedSoFar.slice(-prevLen);
@@ -609,24 +604,23 @@
       if (targetCap) targetCap.classList.add("active-key");
     }
 
-    const hiddenInput = document.getElementById("hidden-input");
-    const focusBadge = document.getElementById("focus-badge");
-
-    function focusInput() {
-      if (hiddenInput) hiddenInput.focus();
+    function setImeWarning(isImeOn) {
+      const badge = document.getElementById("focus-badge");
+      const alertEl = document.getElementById("ime-alert");
+      if (isImeOn) {
+        badge.textContent = "日本語入力中 (半角英数にしてね)";
+        badge.className = "badge badge-warn";
+        if (alertEl) alertEl.classList.remove("hidden");
+      } else {
+        badge.textContent = "半角英数 OK";
+        badge.className = "badge badge-ready";
+        if (alertEl) alertEl.classList.add("hidden");
+      }
     }
 
-    hiddenInput.addEventListener("focus", () => {
-      focusBadge.textContent = "KEY READY";
-      focusBadge.className = "badge badge-ready";
-    });
-
-    hiddenInput.addEventListener("blur", () => {
-      focusBadge.textContent = "画面をクリック！";
-      focusBadge.className = "badge badge-warn";
-    });
-
     function startTraining(course) {
+      if (document.activeElement) document.activeElement.blur();
+
       if (typeof ShunchaSystem !== "undefined") {
         if (ShunchaSystem.initAudio) ShunchaSystem.initAudio();
         if (ShunchaSystem.startGameBGM) ShunchaSystem.startGameBGM();
@@ -641,6 +635,7 @@
       clearedWords = 0;
       combo = 0;
       isPlaying = true;
+      setImeWarning(false);
 
       document.getElementById("screen-select").classList.add("hidden");
       document.getElementById("screen-result").classList.add("hidden");
@@ -649,7 +644,6 @@
       buildKeyboard();
       updateStatsUI();
       nextWord();
-      focusInput();
 
       clearInterval(timerId);
       timerId = setInterval(() => {
@@ -710,24 +704,25 @@
       document.getElementById("stat-combo").textContent = combo;
     }
 
-    function getCharFallback(e) {
-      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.getCharFromKeyEvent) {
-        return ShunchaSystem.getCharFromKeyEvent(e);
-      }
-      if (e.code && e.code.startsWith("Key")) return e.code.slice(3).toLowerCase();
-      if (e.code && e.code.startsWith("Digit")) return e.code.slice(5);
-      if (e.code === "Minus" || e.key === "-" || e.key === "ー") return "-";
-      if (e.key && e.key.length === 1 && /^[a-zA-Z0-9-]$/.test(e.key)) return e.key.toLowerCase();
-      return null;
-    }
-
     window.addEventListener("keydown", (e) => {
       if (!isPlaying) return;
       if (e.key === "Tab" || e.key === "Escape") return;
 
-      const typedChar = getCharFallback(e);
-      if (!typedChar) return;
+      // 日本語IME変換中（e.isComposing または e.key === "Process"）は入力をブロック
+      if (e.isComposing || e.key === "Process" || e.keyCode === 229) {
+        e.preventDefault();
+        setImeWarning(true);
+        return;
+      }
+
+      // 半角英数字・ハイフン以外の文字が直接来た場合は弾く
+      if (!e.key || e.key.length !== 1 || !/^[a-zA-Z0-9-]$/.test(e.key)) {
+        return;
+      }
+
+      setImeWarning(false);
       e.preventDefault();
+      const typedChar = e.key.toLowerCase();
 
       const res = matchFlexibleRoma(typedRoma, remainingRoma, typedChar);
       if (res.matched) {
@@ -818,9 +813,6 @@
         ShunchaSystem.toggleMute(this);
       }
     });
-
-    document.getElementById("main-container").addEventListener("click", focusInput);
-    window.addEventListener("load", focusInput);
   </script>
 </body>
 </html>
