@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第5章：vs 覗き見怪人クラッカー | 情報戦隊シュンチャマン</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <style>
+    :root {
+      --bg-dark: #0d0914;
+      --bg-panel: #1a1226;
+      --pink-main: #ff2a85;
+      --pink-light: #ff7ab8;
+      --pink-glow: rgba(255, 42, 133, 0.55);
+      --cyan-accent: #00f0ff;
+      --yellow-accent: #ffe600;
+      --danger-red: #ff3b3b;
+      --success-green: #22c55e;
+      --text-main: #ffffff;
+      --text-muted: #b8a9c9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+    .hidden { display: none !important; }
+
+    .site-header {
+      width: 100%;
+      background: linear-gradient(90deg, #1f0d1b, #36122c, #1f0d1b);
+      border-bottom: 2px solid var(--pink-main);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .site-title { font-size: 1.15rem; font-weight: 900; }
+    .site-title span { color: var(--pink-light); }
+    .header-controls { display: flex; gap: 10px; align-items: center; }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--pink-main), #c91463);
+      color: #fff;
+      border: 1px solid var(--pink-light);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { filter: brightness(1.15); }
+    .btn-sub {
+      background: #281d38;
+      border: 1px solid #6b528c;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    .badge-pink { background: rgba(255,42,133,0.2); border: 1px solid var(--pink-main); color: var(--pink-light); }
+
+    /* ムービー・カットシーン演出エリア */
+    .cinema-box {
+      background: #09060e;
+      border: 2px solid var(--pink-main);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 0 24px var(--pink-glow);
+    }
+    .cinema-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 400px;
+      background: radial-gradient(circle at center, #3b1420 0%, #0a0612 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .cinema-screen video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .video-tap-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 9, 20, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 10;
+      cursor: pointer;
+    }
+    .story-visual {
+      font-size: 4rem;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 12px rgba(255, 59, 59, 0.6));
+    }
+    .story-speaker {
+      display: inline-block;
+      background: var(--pink-main);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      padding: 3px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .story-speaker.enemy {
+      background: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+    .story-text {
+      font-size: 1.25rem;
+      font-weight: bold;
+      line-height: 1.6;
+      max-width: 720px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+    .cinema-controls {
+      background: #160f22;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #3c2654;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* バトルステージUI */
+    .battle-layout { display: flex; flex-direction: column; gap: 12px; }
+    .battle-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(180deg, #1d1130 0%, #120b1f 100%);
+      border: 2px solid #4c2d6e;
+      border-radius: 14px;
+      padding: 16px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 680px) {
+      .battle-arena { grid-template-columns: 1fr; gap: 10px; }
+    }
+    .fighter-card { display: flex; flex-direction: column; gap: 6px; }
+    .fighter-header { display: flex; align-items: center; gap: 10px; }
+    .fighter-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: #2b1a42;
+      border: 2px solid var(--pink-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .fighter-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .fighter-avatar.enemy-avatar { border-color: #f87171; }
+    .fighter-name { font-weight: 900; font-size: 1.05rem; }
+    .bar-wrap {
+      width: 100%;
+      height: 14px;
+      background: #0b0712;
+      border-radius: 8px;
+      border: 1px solid #4e3869;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; transition: width 0.25s ease-out; }
+    .sp-fill { background: linear-gradient(90deg, #ff2a85, #ffe600); width: 0%; }
+    .hp-fill { background: linear-gradient(90deg, #ef4444, #f97316); width: 100%; }
+    .timer-center {
+      text-align: center;
+      background: #0d0817;
+      border: 2px solid var(--cyan-accent);
+      border-radius: 12px;
+      padding: 8px 16px;
+      min-width: 120px;
+      position: relative;
+    }
+    .timer-label { font-size: 0.72rem; color: var(--text-muted); }
+    .timer-num { font-size: 1.7rem; font-weight: 900; color: var(--cyan-accent); }
+    .timer-num.danger { color: var(--danger-red); animation: pulse 0.7s infinite; }
+
+    .penalty-pop {
+      position: absolute;
+      top: -10px;
+      right: -12px;
+      background: var(--danger-red);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 10px;
+      animation: popUp 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes popUp {
+      0% { transform: translateY(6px) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-14px) scale(1.1); opacity: 0; }
+    }
+
+    /* 問題パネル */
+    .quiz-stage {
+      text-align: center;
+      padding: 22px 18px;
+      background: radial-gradient(circle, #331929 0%, #160e24 100%);
+      border: 2px solid var(--pink-main);
+      border-radius: 14px;
+      position: relative;
+    }
+    .quiz-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .category-badge {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #fca5a5;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .combo-badge {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--yellow-accent);
+    }
+    .question-text {
+      font-size: clamp(1.2rem, 3.3vw, 1.7rem);
+      font-weight: 900;
+      line-height: 1.5;
+      margin: 10px 0 14px;
+      color: #fff;
+    }
+    .question-highlight {
+      display: inline-block;
+      font-family: "Consolas", "Monaco", monospace;
+      background: rgba(0, 240, 255, 0.16);
+      border: 1px solid var(--cyan-accent);
+      color: var(--yellow-accent);
+      padding: 2px 12px;
+      border-radius: 8px;
+      margin: 0 4px;
+    }
+
+    /* 4択ボタン */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .choices-grid { grid-template-columns: 1fr; }
+    }
+    .choice-btn {
+      background: #241836;
+      border: 2px solid #593b7a;
+      border-radius: 12px;
+      padding: 15px 18px;
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: transform 0.1s, border-color 0.12s, background 0.12s;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--cyan-accent);
+      background: #2f2047;
+      transform: translateY(-2px);
+    }
+    .choice-btn:disabled { cursor: default; }
+    .choice-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 42, 133, 0.25);
+      border: 1px solid var(--pink-main);
+      color: var(--pink-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Consolas", monospace;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .choice-btn.correct {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: var(--success-green);
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.5);
+    }
+    .choice-btn.wrong {
+      background: rgba(255, 59, 59, 0.28);
+      border-color: var(--danger-red);
+    }
+
+    /* セキュリティ早見ガイド */
+    .security-helper {
+      background: #120c1c;
+      border: 1px solid #3f2b57;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .sec-pill {
+      background: #241934;
+      border: 1px solid #f87171;
+      color: #fecaca;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.82rem;
+    }
+
+    .feedback-banner {
+      margin-top: 12px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.98rem;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fb-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid var(--success-green); }
+    .fb-ng { background: rgba(255, 59, 59, 0.18); color: #fca5a5; border: 1px solid var(--danger-red); }
+
+    .finisher-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 42, 133, 0.92);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      animation: flashIn 0.2s ease-out;
+    }
+    .finisher-title { font-size: 3rem; font-weight: 900; color: #fff; text-shadow: 0 4px 20px #000; }
+    .finisher-sub { font-size: 1.3rem; font-weight: bold; color: var(--yellow-accent); margin-top: 8px; }
+    @keyframes flashIn {
+      0% { transform: scale(1.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .shake { animation: shakeAnim 0.22s; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-title">情報戦隊<span>シュンチャマン</span>｜第5章：vs 覗き見怪人クラッカー</div>
+    <div class="header-controls">
+      <button id="mute-btn" class="btn btn-sub" type="button">🔊 サウンドON</button>
+      <a href="index.html?menu=1" class="btn btn-sub">🏠 ホームへ</a>
+    </div>
+  </header>
+
+  <main class="container" id="main-container">
+    <!-- 1. 開幕ムービー -->
+    <section id="screen-intro" class="cinema-box">
+      <div class="cinema-screen">
+        <video id="intro-video" class="hidden" playsinline webkit-playsinline controls preload="metadata"></video>
+        <div id="intro-tap-play" class="video-tap-overlay hidden">
+          <button type="button" class="btn" style="font-size: 1.15rem; padding: 14px 28px;">▶ 開幕ムービーを再生（音声ON）</button>
+        </div>
+        <div id="intro-novel">
+          <div id="intro-visual" class="story-visual">🕵️‍♂️🔐👾</div>
+          <div><span id="intro-speaker" class="story-speaker enemy">覗き見怪人クラッカー</span></div>
+          <p id="intro-text" class="story-text"></p>
+        </div>
+      </div>
+      <div class="cinema-controls">
+        <span class="badge badge-pink" id="intro-step-label">SCENE 1 / 3</span>
+        <div style="display: flex; gap: 10px;">
+          <button id="btn-intro-next" type="button" class="btn">▶ 次へ進む</button>
+          <button id="btn-intro-skip" type="button" class="btn btn-sub">⏩ バトルへスキップ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. バトルステージ -->
+    <section id="screen-battle" class="battle-layout hidden">
+      <div class="battle-arena" id="battle-arena">
+        <div class="fighter-card">
+          <div class="fighter-header">
+            <div class="fighter-avatar">
+              <img src="assets/images/shunchaman.JPG" alt="シュンチャマン" onerror="this.style.display='none'; this.parentElement.textContent='🦸‍♂️';" />
+            </div>
+            <div>
+              <div class="fighter-name" style="color: var(--pink-light);">情報戦隊シュンチャマン</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">必殺ゲージ（SP）：<span id="sp-text">0</span>%</div>
+            </div>
+          </div>
+          <div class="bar-wrap"><div id="sp-bar" class="bar-fill sp-fill"></div></div>
+        </div>
+
+        <div class="timer-center" id="timer-box">
+          <div class="timer-label">のこり時間</div>
+          <div id="battle-timer" class="timer-num">120</div>
+        </div>
+
+        <div class="fighter-card">
+          <div class="fighter-header" style="justify-content: flex-end; text-align: right;">
+            <div>
+              <div class="fighter-name" style="color: #fca5a5;">覗き見怪人クラッカー</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">敵HP：<span id="enemy-hp-text">300</span> / 300</div>
+            </div>
+            <div class="fighter-avatar enemy-avatar">
+              <img src="assets/images/enemy05.JPG" alt="クラッカー" onerror="this.style.display='none'; this.parentElement.textContent='🕵️‍♂️';" />
+            </div>
+          </div>
+          <div class="bar-wrap"><div id="enemy-hp-bar" class="bar-fill hp-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="quiz-stage" class="quiz-stage">
+        <div class="quiz-top-meta">
+          <span id="quiz-category" class="category-badge">安全なパスワード</span>
+          <span id="combo-badge" class="combo-badge">0 COMBO</span>
+        </div>
+
+        <div id="question-text" class="question-text">準備中...</div>
+
+        <div id="choices-grid" class="choices-grid"></div>
+
+        <div id="feedback-banner" class="feedback-banner" style="opacity: 0;"></div>
+      </div>
+
+      <div class="security-helper">
+        <span>💡 本人確認の3要素：</span>
+        <span class="sec-pill">① 知識（パスワード・PIN）</span>
+        <span class="sec-pill">② 所持（スマホ・ICカード）</span>
+        <span class="sec-pill">③ 生体（指紋・顔認証）</span>
+      </div>
+
+      <div style="text-align: center; font-size: 0.82rem; color: var(--text-muted);">
+        ※タップまたはキーボードの <strong>[1]〜[4]</strong> キーで回答！間違えると<strong>-3秒</strong>！
+      </div>
+    </section>
+
+    <!-- 3. 終了分岐ムービー -->
+    <section id="screen-ending" class="cinema-box hidden">
+      <div class="cinema-screen">
+        <video id="ending-video" class="hidden" playsinline webkit-playsinline controls preload="metadata"></video>
+        <div id="ending-tap-play" class="video-tap-overlay hidden">
+          <button type="button" class="btn" style="font-size: 1.15rem; padding: 14px 28px;">▶ エンディングムービーを再生（音声ON）</button>
+        </div>
+        <div id="ending-novel">
+          <div id="ending-visual" class="story-visual">💥⌨️💥</div>
+          <div><span id="ending-speaker" class="story-speaker">情報戦隊シュンチャマン</span></div>
+          <p id="ending-text" class="story-text"></p>
+        </div>
+      </div>
+      <div class="cinema-controls">
+        <span class="badge badge-pink" id="ending-badge">RESULT</span>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button id="btn-ending-next" type="button" class="btn">▶ 次へ</button>
+          <button id="btn-retry" type="button" class="btn hidden">🔄 もう一度戦う</button>
+          <a id="btn-to-home" href="index.html?menu=1" class="btn hidden">🏠 チャプター選択へもどる</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="finisher-overlay" class="finisher-overlay hidden">
+    <div style="font-size: 4rem;">⌨️⚡🛡️</div>
+    <div class="finisher-title">ストロングキープレス！！</div>
+    <div class="finisher-sub">鉄壁の二要素認証シールド打撃で 70 ダメージ！！</div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    const BATTLE_TIME_LIMIT = 120;
+    const MAX_ENEMY_HP = 300;
+    const WRONG_TIME_PENALTY = 3;
+    const VIDEO_CACHE_VER = "?v=1";
+
+    /* 第5章：パスワード・認証の章（全20問・わかりやすい基礎レベル） */
+    const QUIZ_BANK = [
+      // ① 安全なパスワードの作り方（6問）
+      {
+        cat: "安全なパスワード",
+        q: `次のうち、一番危険で「使ってはいけない」パスワードはどれ？`,
+        choices: ["123456（連番）", "K9#mP2$vL8!q", "R7@xW4&nZ3*y", "T5!bQ9#wE2$m"],
+        ans: 0,
+        exp: "「123456」や「password」は数秒で突破される超危険パスワードだ！"
+      },
+      {
+        cat: "安全なパスワード",
+        q: `パスワードに「自分の誕生日（例：1016）」や「電話番号」を使うのが危険な理由はどれ？`,
+        choices: ["SNSや名簿から他人に推測されやすいから", "キーボードで打ちにくいから", "パソコンが故障するから", "文字数が多すぎるから"],
+        ans: 0,
+        exp: "誕生日や名前などの個人情報は、悪意ある人に真っ先に試されるぞ！"
+      },
+      {
+        cat: "安全なパスワード",
+        q: `パスワードを破られにくくするための最も効果的な工夫はどれ？`,
+        choices: ["文字数を長くし、英大文字・小文字・数字・記号を混ぜる", "自分の名前をローマ字で入れる", "4桁の数字だけにする", "付箋に書いてモニターに貼る"],
+        ans: 0,
+        exp: "「長く＋複雑な文字種」にするほど解読にかかる時間が何万年も増える！"
+      },
+      {
+        cat: "安全なパスワード",
+        q: `複数のSNSやゲームで「同じパスワード」を使い回すと、どんな危険がある？`,
+        choices: ["1つ漏れると他のサービスまで芋づる式に乗っ取られる", "パソコンの画面が暗くなる", "通信速度が遅くなる", "バッテリーが早く減る"],
+        ans: 0,
+        exp: "使い回しは超危険！サービスごとに別のパスワードを設定しよう！"
+      },
+      {
+        cat: "安全なパスワード",
+        q: `たくさんのパスワードを安全に管理する正しい方法はどれ？`,
+        choices: ["ブラウザやパスワード管理アプリ（パスワードマネージャー）を使う", "机の上にメモを貼りっぱなしにする", "友達にLINEで送って覚えてもらう", "全部「0000」に統一する"],
+        ans: 0,
+        exp: "パスワード管理機能を使えば、長く複雑なパスワードも安全に管理できる！"
+      },
+      {
+        cat: "安全なパスワード",
+        q: `ログイン画面のパスワード欄に入力した文字が「●●●●」と伏せ字になる一番の理由はどれ？`,
+        choices: ["後ろから画面を覗き見されてもバレないようにするため", "キーボードが壊れているから", "通信量を節約するため", "漢字変換を防ぐため"],
+        ans: 0,
+        exp: "横や後ろから覗かれても文字が読めないように隠しているんだ！"
+      },
+
+      // ② 認証の3要素・本人確認のしくみ（6問）
+      {
+        cat: "認証の3要素",
+        q: `本人確認（認証）に使われる「3つの要素」の正しい組み合わせはどれ？`,
+        choices: ["知識・所持・生体", "身長・体重・視力", "速度・音量・画質", "名前・住所・年齢"],
+        ans: 0,
+        exp: "「知識情報」「所持情報」「生体情報」の3つが認証の3要素だ！"
+      },
+      {
+        cat: "認証の3要素",
+        q: `パスワードや暗証番号のように「本人の頭の中にある記憶」を使う認証はどれ？`,
+        choices: ["知識認証（知識情報）", "所持認証", "生体認証", "音声認証"],
+        ans: 0,
+        exp: "本人だけが知っている合言葉やパスワードは「知識情報」だ！"
+      },
+      {
+        cat: "認証の3要素",
+        q: `スマホのSMSに届く確認コードやICカードなど、「本人が持っている物」を使う認証はどれ？`,
+        choices: ["所持認証（所持情報）", "知識認証", "生体認証", "記憶認証"],
+        ans: 0,
+        exp: "スマホや鍵、ICカードなど「持っている物」を使うのが「所持情報」だ！"
+      },
+      {
+        cat: "認証の3要素",
+        q: `スマホの「指紋認証」や「顔認証」のように、体の特徴を使う認証を何という？`,
+        choices: ["生体認証（バイオメトリクス認証）", "知識認証", "所持認証", "暗号認証"],
+        ans: 0,
+        exp: "指紋・顔・虹彩・静脈などの身体的特徴を使うのが「生体認証」だ！"
+      },
+      {
+        cat: "認証の3要素",
+        q: `生体認証（指紋や顔認証）の大きなメリットはどれ？`,
+        choices: ["パスワードのように忘れたり紛失したりしない", "双子でも100%見分けられる", "マスクや手袋をつけたまま必ず通る", "設定が一切いらない"],
+        ans: 0,
+        exp: "体の一部なので、パスワードと違って「忘れる」心配がないぞ！"
+      },
+      {
+        cat: "認証の3要素",
+        q: `キャッシュカード（所持）＋ 暗証番号（知識）のように、異なる2つの要素を組み合わせて本人確認する仕組みはどれ？`,
+        choices: ["二要素認証（にようそにんしょう）", "一発認証", "自動ログイン", "ゲスト認証"],
+        ans: 0,
+        exp: "「所持＋知識」など、違う種類の要素を2つ組み合わせるのが「二要素認証」だ！"
+      },
+
+      // ③ 二要素認証・ワンタイムパスワード（4問）
+      {
+        cat: "二要素認証とOTP",
+        q: `パスワード入力のあとに、スマホの認証アプリやSMSの番号を追加で入力する仕組みを使うとどうなる？`,
+        choices: ["パスワードが漏れても不正ログインを防げる", "インターネットが無料になる", "パソコンの処理速度が2倍になる", "パスワードを忘れなくなる"],
+        ans: 0,
+        exp: "手元のスマホがないとログインできないため、乗っ取りを強力に防げる！"
+      },
+      {
+        cat: "二要素認証とOTP",
+        q: `30秒〜60秒ごとに新しい数字に変わり、1回使うと無効になる使い捨てパスワードを何という？`,
+        choices: ["ワンタイムパスワード（OTP）", "マスターパスワード", "ゲストパスワード", "フリーパスワード"],
+        ans: 0,
+        exp: "1回限り（One Time）の使い捨てだから「ワンタイムパスワード」だ！"
+      },
+      {
+        cat: "二要素認証とOTP",
+        q: `ログイン画面で「私はロボットではありません」とチェックを入れたり、信号機の画像を選ばせたりする仕組みの目的は？`,
+        choices: ["プログラムによる自動の大量ログイン攻撃を防ぐため", "視力検査をするため", "AIに絵を描かせるため", "画面の明るさを調整するため"],
+        ans: 0,
+        exp: "人間か自動攻撃プログラムかを見分ける「CAPTCHA（キャプチャ）」という仕組みだ！"
+      },
+      {
+        cat: "二要素認証とOTP",
+        q: `「知識（パスワード）」と「知識（秘密の質問）」の2つを組み合わせた場合、二要素認証になる？`,
+        choices: ["ならない（同じ「知識」要素が2つだから）", "なる（2回入力しているから）", "なる（質問が長いから）", "スマホならなる"],
+        ans: 0,
+        exp: "要素の種類が違う（例：知識＋所持）ときに初めて「二要素認証」になるぞ！"
+      },
+
+      // ④ 不正アクセス・手口への対策（4問）
+      {
+        cat: "不正アクセス対策",
+        q: `カフェや電車の中で、背後や肩越しにスマホ・PCの画面を覗き見てパスワードを盗む手口を何という？`,
+        choices: ["ショルダーハッキング", "フィッシング", "ウイルス感染", "バックアップ"],
+        ans: 0,
+        exp: "肩越し（Shoulder）に覗き見るから「ショルダーハッキング」だ！"
+      },
+      {
+        cat: "不正アクセス対策",
+        q: `「0000」から「9999」まで、すべての組み合わせを片っ端から試してパスワードを破る攻撃を何という？`,
+        choices: ["ブルートフォース攻撃（総当たり攻撃）", "フィッシング詐欺", "DoS攻撃", "スパム攻撃"],
+        ans: 0,
+        exp: "力任せに全部試す攻撃が「ブルートフォース攻撃（総当たり攻撃）」だ！"
+      },
+      {
+        cat: "不正アクセス対策",
+        q: `学校のパソコン室やネットカフェなど「共有のパソコン」を使い終わったあと、必ずやるべき操作はどれ？`,
+        choices: ["ログアウト（サインアウト）する", "ブラウザの画面を最小化する", "モニターの電源ボタンだけ消す", "お気に入りに登録する"],
+        ans: 0,
+        exp: "ログアウトしないと、次に座った人に自分のアカウントをそのまま使われてしまう！"
+      },
+      {
+        cat: "不正アクセス対策",
+        q: `鍵マークのない危険な通信（HTTP）や、街中の暗号化されていない無料Wi-Fiで注意すべきことはどれ？`,
+        choices: ["通信内容を盗み見られる危険があるのでパスワードや個人情報を入力しない", "動画が一切見られない", "バッテリーが爆発する", "画面が白黒になる"],
+        ans: 0,
+        exp: "暗号化されていないWi-Fiでは通信を盗聴される危険があるのでログイン操作は控えよう！"
+      }
+    ];
+
+    const INTRO_SCENES = [
+      {
+        visual: "🕵️‍♂️🔐👾",
+        speaker: "覗き見怪人クラッカー",
+        isEnemy: true,
+        text: "「ヒッヒッヒ……！みんな『1234』や『誕生日』の単純パスワードばかりだな！後ろから覗き見て全部アカウントを乗っ取ってやるぞ！」"
+      },
+      {
+        visual: "📱✨🦸‍♂️",
+        speaker: "はたなかしゅんすけ",
+        isEnemy: false,
+        text: "「みんなの大切なアカウントは俺が守る！……シュンチャマン・ダウンロード！！」"
+      },
+      {
+        visual: "💖🛡️🦸‍♂️",
+        speaker: "情報戦隊シュンチャマン",
+        isEnemy: false,
+        text: "「最強パスワードと『二要素認証』で鉄壁のガードを固めろ！連続正解で必殺技『ストロングキープレス』を叩き込むぞ！」"
+      }
+    ];
+
+    const WIN_SCENES = [
+      {
+        visual: "⌨️💥🕵️‍♂️",
+        speaker: "情報戦隊シュンチャマン",
+        isEnemy: false,
+        text: "「鉄壁セキュリティ発動！とどめだぁぁ！必殺――『ストロングキープレス』！！（ドゴォォォン！！）」"
+      },
+      {
+        visual: "😵💫🔒",
+        speaker: "覗き見怪人クラッカー",
+        isEnemy: true,
+        text: "「ぐわぁぁ！二要素認証が硬すぎて突破できないぃぃ……！（バタン）」"
+      },
+      {
+        visual: "🙇‍♂️💦💻",
+        speaker: "はたなかしゅんすけ（オチ）",
+        isEnemy: false,
+        text: "「やったぜ大勝利！……って、うわああ！気合を入れてランダム32桁の最強パスワードに変えたせいで、俺自身もパスワードを忘れて自分のパソコンにログインできなくなったぁぁ！……授業プリントが印刷できませんでした。」"
+      }
+    ];
+
+    const LOSE_SCENES = [
+      {
+        visual: "🕵️‍♂️🔓💀",
+        speaker: "覗き見怪人クラッカー",
+        isEnemy: true,
+        text: "「時間切れだヒッヒッヒ！お前のSNSのアイコンも勝手に俺の顔写真に変えてやったぞ！」"
+      },
+      {
+        visual: "😱💦🔑",
+        speaker: "情報戦隊シュンチャマン",
+        isEnemy: false,
+        text: "「しまったぁ、単純なパスワードのままだった……！画面下の『本人確認の3要素』を確認してリベンジだ！」"
+      }
+    ];
+
+    let introIndex = 0;
+    let endingScenes = [];
+    let endingIndex = 0;
+    let timeLeft = BATTLE_TIME_LIMIT;
+    let enemyHp = MAX_ENEMY_HP;
+    let spGauge = 0;
+    let combo = 0;
+    let timerId = null;
+    let isBattleActive = false;
+    let isAnsweringLocked = false;
+
+    let quizPool = [];
+    let currentQuiz = null;
+    let shuffledChoiceOrder = [];
+
+    function setupVideoPlayer(videoEl, tapOverlayEl, novelEl, srcUrl, onComplete) {
+      novelEl.classList.add("hidden");
+      tapOverlayEl.classList.add("hidden");
+      videoEl.classList.remove("hidden");
+      videoEl.src = srcUrl + VIDEO_CACHE_VER;
+      videoEl.load();
+
+      const tryPlay = () => {
+        const p = videoEl.play();
+        if (p !== undefined) {
+          p.then(() => {
+            tapOverlayEl.classList.add("hidden");
+          }).catch(() => {
+            tapOverlayEl.classList.remove("hidden");
+          });
+        }
+      };
+
+      tapOverlayEl.onclick = () => {
+        tapOverlayEl.classList.add("hidden");
+        videoEl.play().catch(() => {});
+      };
+
+      videoEl.onloadedmetadata = tryPlay;
+      videoEl.onended = () => {
+        if (onComplete) onComplete();
+      };
+
+      videoEl.onerror = () => {
+        videoEl.classList.add("hidden");
+        tapOverlayEl.classList.add("hidden");
+        novelEl.classList.remove("hidden");
+        renderIntroScene();
+      };
+    }
+
+    function initIntro() {
+      const video = document.getElementById("intro-video");
+      const tapOverlay = document.getElementById("intro-tap-play");
+      const novel = document.getElementById("intro-novel");
+
+      document.getElementById("intro-step-label").textContent = "MOVIE MODE";
+      document.getElementById("btn-intro-next").classList.add("hidden");
+
+      setupVideoPlayer(video, tapOverlay, novel, "assets/videos/sec05_intro.mp4", startBattle);
+    }
+
+    function renderIntroScene() {
+      document.getElementById("btn-intro-next").classList.remove("hidden");
+      const s = INTRO_SCENES[introIndex];
+      document.getElementById("intro-visual").textContent = s.visual;
+      const spEl = document.getElementById("intro-speaker");
+      spEl.textContent = s.speaker;
+      spEl.className = s.isEnemy ? "story-speaker enemy" : "story-speaker";
+      document.getElementById("intro-text").textContent = s.text;
+      document.getElementById("intro-step-label").textContent = `SCENE ${introIndex + 1} / ${INTRO_SCENES.length}`;
+      document.getElementById("btn-intro-next").textContent =
+        (introIndex === INTRO_SCENES.length - 1) ? "⚔️ バトル開始！" : "▶ 次へ進む";
+    }
+
+    document.getElementById("btn-intro-next").addEventListener("click", () => {
+      introIndex++;
+      if (introIndex >= INTRO_SCENES.length) startBattle();
+      else renderIntroScene();
+    });
+
+    document.getElementById("btn-intro-skip").addEventListener("click", startBattle);
+
+    function startBattle() {
+      document.getElementById("intro-video").pause();
+
+      document.getElementById("screen-intro").classList.add("hidden");
+      document.getElementById("screen-ending").classList.add("hidden");
+      document.getElementById("screen-battle").classList.remove("hidden");
+
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.startGameBGM) {
+        ShunchaSystem.startGameBGM();
+      }
+
+      timeLeft = BATTLE_TIME_LIMIT;
+      enemyHp = MAX_ENEMY_HP;
+      spGauge = 0;
+      combo = 0;
+      isBattleActive = true;
+      isAnsweringLocked = false;
+
+      quizPool = [...QUIZ_BANK];
+      shuffleArray(quizPool);
+
+      updateBattleUI();
+      nextQuestion();
+
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateBattleUI();
+        if (timeLeft <= 0) endBattle(false);
+      }, 1000);
+    }
+
+    function nextQuestion() {
+      if (quizPool.length === 0) {
+        quizPool = [...QUIZ_BANK];
+        shuffleArray(quizPool);
+      }
+      currentQuiz = quizPool.pop();
+      isAnsweringLocked = false;
+
+      document.getElementById("quiz-category").textContent = currentQuiz.cat;
+      document.getElementById("question-text").innerHTML = currentQuiz.q;
+
+      const fb = document.getElementById("feedback-banner");
+      fb.style.opacity = "0";
+      fb.textContent = "";
+
+      shuffledChoiceOrder = [0, 1, 2, 3];
+      shuffleArray(shuffledChoiceOrder);
+
+      const grid = document.getElementById("choices-grid");
+      grid.innerHTML = "";
+      shuffledChoiceOrder.forEach((origIdx, btnIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.dataset.origIdx = String(origIdx);
+        btn.innerHTML = `<span class="choice-num">${btnIdx + 1}</span><span>${currentQuiz.choices[origIdx]}</span>`;
+        btn.addEventListener("click", () => handleAnswer(btn, origIdx));
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(clickedBtn, origIdx) {
+      if (!isBattleActive || isAnsweringLocked) return;
+      isAnsweringLocked = true;
+
+      const allBtns = document.querySelectorAll(".choice-btn");
+      allBtns.forEach(b => (b.disabled = true));
+
+      const fb = document.getElementById("feedback-banner");
+      fb.style.opacity = "1";
+
+      if (origIdx === currentQuiz.ans) {
+        clickedBtn.classList.add("correct");
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+          ShunchaSystem.playSE("clear");
+        }
+        combo++;
+        spGauge = Math.min(100, spGauge + 25);
+        const dmg = 35 + Math.min(20, combo * 2);
+        enemyHp = Math.max(0, enemyHp - dmg);
+
+        fb.className = "feedback-banner fb-ok";
+        fb.textContent = `⭕ 正解！ ${currentQuiz.exp}（${dmg} ダメージ！）`;
+        updateBattleUI();
+
+        setTimeout(() => {
+          if (!isBattleActive) return;
+          if (enemyHp <= 0) {
+            endBattle(true);
+          } else if (spGauge >= 100) {
+            triggerStrongKeyPress();
+          } else {
+            nextQuestion();
+          }
+        }, 750);
+      } else {
+        clickedBtn.classList.add("wrong");
+        allBtns.forEach(b => {
+          if (Number(b.dataset.origIdx) === currentQuiz.ans) {
+            b.classList.add("correct");
+          }
+        });
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+          ShunchaSystem.playSE("miss");
+        }
+        combo = 0;
+        timeLeft = Math.max(0, timeLeft - WRONG_TIME_PENALTY);
+        showTimePenalty();
+        updateBattleUI();
+
+        fb.className = "feedback-banner fb-ng";
+        fb.textContent = `❌ おしい！ 正解は「${currentQuiz.choices[currentQuiz.ans]}」（${currentQuiz.exp}）`;
+
+        const stage = document.getElementById("quiz-stage");
+        stage.classList.remove("shake");
+        void stage.offsetWidth;
+        stage.classList.add("shake");
+
+        setTimeout(() => {
+          if (!isBattleActive) return;
+          if (timeLeft <= 0) {
+            endBattle(false);
+          } else {
+            nextQuestion();
+          }
+        }, 1250);
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (!isBattleActive || isAnsweringLocked) return;
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btns = document.querySelectorAll(".choice-btn");
+        if (btns[idx]) {
+          e.preventDefault();
+          btns[idx].click();
+        }
+      }
+    });
+
+    function triggerStrongKeyPress() {
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+        ShunchaSystem.playSE("finish");
+      }
+      spGauge = 0;
+      enemyHp = Math.max(0, enemyHp - 70);
+
+      const overlay = document.getElementById("finisher-overlay");
+      overlay.classList.remove("hidden");
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+        updateBattleUI();
+        if (enemyHp <= 0) {
+          endBattle(true);
+        } else if (isBattleActive) {
+          if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.startGameBGM) {
+            ShunchaSystem.startGameBGM();
+          }
+          nextQuestion();
+        }
+      }, 1100);
+    }
+
+    function updateBattleUI() {
+      const timerEl = document.getElementById("battle-timer");
+      timerEl.textContent = Math.max(0, timeLeft);
+      if (timeLeft <= 20) timerEl.classList.add("danger");
+      else timerEl.classList.remove("danger");
+
+      const hpVal = Math.max(0, enemyHp);
+      document.getElementById("enemy-hp-text").textContent = hpVal;
+      document.getElementById("enemy-hp-bar").style.width = `${(hpVal / MAX_ENEMY_HP) * 100}%`;
+
+      document.getElementById("sp-text").textContent = Math.min(100, spGauge);
+      document.getElementById("sp-bar").style.width = `${Math.min(100, spGauge)}%`;
+      document.getElementById("combo-badge").textContent = `${combo} COMBO`;
+    }
+
+    function showTimePenalty() {
+      const box = document.getElementById("timer-box");
+      const pop = document.createElement("div");
+      pop.className = "penalty-pop";
+      pop.textContent = `-${WRONG_TIME_PENALTY}秒`;
+      box.appendChild(pop);
+      setTimeout(() => pop.remove(), 650);
+    }
+
+    function endBattle(isWin) {
+      clearInterval(timerId);
+      isBattleActive = false;
+
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.stopBGM) {
+        ShunchaSystem.stopBGM();
+      }
+
+      document.getElementById("screen-battle").classList.add("hidden");
+      document.getElementById("screen-ending").classList.remove("hidden");
+
+      const badge = document.getElementById("ending-badge");
+      const video = document.getElementById("ending-video");
+      const tapOverlay = document.getElementById("ending-tap-play");
+      const novel = document.getElementById("ending-novel");
+
+      document.getElementById("btn-ending-next").classList.add("hidden");
+      showEndingActions();
+
+      let videoPath = "";
+      if (isWin) {
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+          ShunchaSystem.playSE("finish");
+        }
+        badge.textContent = "STAGE CLEAR!（第5章突破）";
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.saveClear) {
+          ShunchaSystem.saveClear("sec05");
+        } else {
+          try {
+            const d = JSON.parse(localStorage.getItem("shunchaman_progress") || "{}");
+            d.sec05 = true;
+            localStorage.setItem("shunchaman_progress", JSON.stringify(d));
+          } catch (e) {}
+        }
+        endingScenes = WIN_SCENES;
+        videoPath = "assets/videos/sec05_win.mp4";
+      } else {
+        if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
+          ShunchaSystem.playSE("miss");
+        }
+        badge.textContent = "TIME UP...（ミッション失敗）";
+        endingScenes = LOSE_SCENES;
+        videoPath = "assets/videos/sec05_lose.mp4";
+      }
+
+      endingIndex = 0;
+      setupVideoPlayer(video, tapOverlay, novel, videoPath, null);
+
+      video.onerror = () => {
+        video.classList.add("hidden");
+        tapOverlay.classList.add("hidden");
+        novel.classList.remove("hidden");
+        document.getElementById("btn-ending-next").classList.remove("hidden");
+        renderEndingScene();
+      };
+    }
+
+    function renderEndingScene() {
+      const s = endingScenes[endingIndex];
+      document.getElementById("ending-visual").textContent = s.visual;
+      const spEl = document.getElementById("ending-speaker");
+      spEl.textContent = s.speaker;
+      spEl.className = s.isEnemy ? "story-speaker enemy" : "story-speaker";
+      document.getElementById("ending-text").textContent = s.text;
+
+      if (endingIndex >= endingScenes.length - 1) {
+        document.getElementById("btn-ending-next").classList.add("hidden");
+        showEndingActions();
+      }
+    }
+
+    function showEndingActions() {
+      document.getElementById("btn-retry").classList.remove("hidden");
+      document.getElementById("btn-to-home").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-ending-next").addEventListener("click", () => {
+      endingIndex++;
+      renderEndingScene();
+    });
+
+    document.getElementById("btn-retry").addEventListener("click", () => {
+      document.getElementById("ending-video").pause();
+      startBattle();
+    });
+
+    document.getElementById("mute-btn").addEventListener("click", function () {
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.toggleMute) {
+        ShunchaSystem.toggleMute(this);
+      }
+    });
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    window.addEventListener("load", initIntro);
+  </script>
+</body>
+</html>
