@@ -311,7 +311,7 @@
       <h2 style="margin-top: 10px; font-size: 1.5rem;">コースを選んでタイピング訓練を始めよう！</h2>
       <p style="color: var(--text-muted); margin-top: 6px; line-height: 1.6;">
         制限時間は<strong>5分間（300秒）</strong>！画面下のキーボードガイドを見ながら、焦らず正確に入力しよう。<br>
-        ※ホームポジション（人差し指を <strong>F</strong> と <strong>J</strong> の突起に置く）を意識するとスピードアップ！
+        ※<strong>si / shi</strong>、<strong>syo / sho</strong>、<strong>ti / chi</strong>、<strong>tu / tsu</strong>、<strong>hu / fu</strong> などのローマ字表記ゆれにも対応！
       </p>
 
       <div class="course-grid">
@@ -414,7 +414,6 @@
   <script>
     const TIME_LIMIT = 300; // 5分間 = 300秒
 
-    /* js/words.js が万が一読み込めなかった場合でも確実に動く保険単語リスト */
     const FALLBACK_WORDS = {
       beginner: [
         { jp: "パソコン", roma: "pasokon" },
@@ -461,6 +460,93 @@
       C: { minKeys: 0,   title: "RANK C（トレーニング完了！）", message: "5分間やり切ったことが大きな一歩だ！焦らず1文字ずつ正確に打っていこう！" }
     };
 
+    /* ローマ字表記ゆれ（si/shi, syo/sho, ti/chi, tu/tsu, hu/fu, zi/ji, n/nn）対応エンジン */
+    const ROMA_EQUIVALENTS = [
+      ["shya", "sya", "sha"],
+      ["shyu", "syu", "shu"],
+      ["shye", "sye", "she"],
+      ["shyo", "syo", "sho"],
+      ["shi", "si"],
+      ["chya", "tya", "cha"],
+      ["chyu", "tyu", "chu"],
+      ["chye", "tye", "che"],
+      ["chyo", "tyo", "cho"],
+      ["chi", "ti"],
+      ["tsu", "tu"],
+      ["fu", "hu"],
+      ["jya", "zya", "ja"],
+      ["jyu", "zyu", "ju"],
+      ["jye", "zye", "je"],
+      ["jyo", "zyo", "jo"],
+      ["ji", "zi"]
+    ];
+
+    function matchFlexibleRoma(typedSoFar, remainingTarget, nextChar) {
+      // 直前に "n" 1文字だけで「ん」を通過した直後に、続けて "n" を打った場合（nn入力の2打目）を許容
+      if (
+        nextChar === "n" &&
+        typedSoFar.endsWith("n") &&
+        !typedSoFar.endsWith("nn") &&
+        remainingTarget.length > 0 &&
+        !/^[aiueoyn]/.test(remainingTarget)
+      ) {
+        return { matched: true, updatedRemaining: remainingTarget };
+      }
+
+      // 通常一致
+      if (remainingTarget.startsWith(nextChar)) {
+        let nextRem = remainingTarget.slice(1);
+        // "nn" の1文字目 "n" を打ったとき、後ろが母音・y・n 以外なら1打の "n" だけでも確定できるようにする
+        if (
+          nextChar === "n" &&
+          nextRem.startsWith("n") &&
+          nextRem.length > 1 &&
+          !/^[aiueoyn]/.test(nextRem.slice(1))
+        ) {
+          nextRem = nextRem.slice(1);
+        }
+        return { matched: true, updatedRemaining: nextRem };
+      }
+
+      // 代替ローマ字（si/shi, sho/syo, chi/ti, tsu/tu, fu/hu, ji/zi など）の一致チェック
+      for (const group of ROMA_EQUIVALENTS) {
+        for (const variant of group) {
+          if (remainingTarget.startsWith(variant)) {
+            const tail = remainingTarget.slice(variant.length);
+            for (const alt of group) {
+              if (alt !== variant && alt.startsWith(nextChar)) {
+                return { matched: true, updatedRemaining: alt.slice(1) + tail };
+              }
+            }
+          }
+        }
+      }
+
+      // すでに1文字目（s, c, t, f, j, z）を打った直後の2文字目以降の揺れ（例: "s"入力後に "i" で shi -> si に切替、または "h" で si -> shi に切替）
+      for (const prevLen of [1, 2]) {
+        if (typedSoFar.length >= prevLen) {
+          const typedPrefix = typedSoFar.slice(-prevLen);
+          for (const group of ROMA_EQUIVALENTS) {
+            for (const variant of group) {
+              if (variant.startsWith(typedPrefix) && remainingTarget.startsWith(variant.slice(prevLen))) {
+                const tail = remainingTarget.slice(variant.length - prevLen);
+                for (const alt of group) {
+                  if (alt.startsWith(typedPrefix + nextChar)) {
+                    return {
+                      matched: true,
+                      updatedRemaining: alt.slice(prevLen + 1) + tail
+                    };
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return { matched: false, updatedRemaining: remainingTarget };
+    }
+
     function getCourseWords(course) {
       if (typeof WORD_LISTS !== "undefined" && Array.isArray(WORD_LISTS[course]) && WORD_LISTS[course].length > 0) {
         return [...WORD_LISTS[course]];
@@ -478,7 +564,8 @@
     let currentCourse = "beginner";
     let wordPool = [];
     let currentWord = null;
-    let charIndex = 0;
+    let typedRoma = "";
+    let remainingRoma = "";
 
     let timeLeft = TIME_LIMIT;
     let timerId = null;
@@ -516,8 +603,8 @@
 
     function highlightNextKey() {
       document.querySelectorAll(".key-cap").forEach(el => el.classList.remove("active-key"));
-      if (!currentWord || charIndex >= currentWord.roma.length) return;
-      const nextChar = currentWord.roma[charIndex].toLowerCase();
+      if (!currentWord || remainingRoma.length === 0) return;
+      const nextChar = remainingRoma[0].toLowerCase();
       const targetCap = document.querySelector(`.key-cap[data-key="${nextChar}"]`);
       if (targetCap) targetCap.classList.add("active-key");
     }
@@ -591,17 +678,17 @@
         shuffleArray(wordPool);
       }
       currentWord = wordPool.pop();
-      charIndex = 0;
+      typedRoma = "";
+      remainingRoma = currentWord.roma.toLowerCase();
       renderWord();
       highlightNextKey();
     }
 
     function renderWord() {
       document.getElementById("word-jp").textContent = currentWord.jp;
-      const roma = currentWord.roma;
-      const done = roma.slice(0, charIndex);
-      const next = roma[charIndex] || "";
-      const todo = roma.slice(charIndex + 1);
+      const done = typedRoma;
+      const next = remainingRoma[0] || "";
+      const todo = remainingRoma.slice(1);
 
       document.getElementById("word-roma").innerHTML =
         `<span class="roma-done">${done}</span><span class="roma-next">${next}</span><span class="roma-todo">${todo}</span>`;
@@ -642,16 +729,17 @@
       if (!typedChar) return;
       e.preventDefault();
 
-      const expectedChar = currentWord.roma[charIndex].toLowerCase();
-      if (typedChar === expectedChar) {
+      const res = matchFlexibleRoma(typedRoma, remainingRoma, typedChar);
+      if (res.matched) {
         if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
           ShunchaSystem.playSE("type");
         }
-        charIndex++;
+        typedRoma += typedChar;
+        remainingRoma = res.updatedRemaining;
         correctKeys++;
         combo++;
 
-        if (charIndex >= currentWord.roma.length) {
+        if (remainingRoma.length === 0) {
           if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
             ShunchaSystem.playSE("clear");
           }
@@ -714,7 +802,6 @@
       }
     }
 
-    // イベント登録
     document.querySelectorAll(".course-card").forEach(card => {
       card.addEventListener("click", () => {
         const course = card.dataset.course || "beginner";
