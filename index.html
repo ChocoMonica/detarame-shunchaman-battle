@@ -6,9 +6,6 @@
   <title>情報戦隊シュンチャマン サイバーバトルゲーム | 公式サイト</title>
   <link rel="stylesheet" href="css/common.css" />
   <style>
-    /* =========================================================
-       共通保険スタイル ＆ タイトル画面・ホームページ（index.html）専用スタイル
-       ========================================================= */
     :root {
       --bg-dark: #0d0914;
       --bg-panel: #1a1226;
@@ -451,6 +448,59 @@
       line-height: 1.7;
       margin-bottom: 22px;
     }
+
+    /* =========================================================
+       デモムービー（放置再生オーバーレイ）
+       ========================================================= */
+    .demo-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .demo-overlay video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .demo-hud {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      width: 90%;
+      text-align: center;
+    }
+    .demo-press-start {
+      background: rgba(255, 42, 133, 0.9);
+      border: 2px solid #fff;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.1rem;
+      padding: 10px 28px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      box-shadow: 0 0 24px rgba(255, 42, 133, 0.8);
+      animation: pulseGlow 1.5s infinite;
+    }
+    .demo-sub-note {
+      background: rgba(13, 9, 20, 0.78);
+      color: #ffe600;
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body>
@@ -486,6 +536,15 @@
       </div>
     </div>
   </section>
+
+  <!-- タイトル放置デモムービー -->
+  <div id="demo-overlay" class="demo-overlay hidden">
+    <video id="demo-video" playsinline webkit-playsinline muted preload="metadata"></video>
+    <div class="demo-hud">
+      <div class="demo-press-start">▶ TAP OR PRESS ANY KEY TO START</div>
+      <div class="demo-sub-note">🎬 DEMO MOVIE（画面タップでタイトルへ戻ります）</div>
+    </div>
+  </div>
 
   <!-- =========================================================
        1. メインホーム画面（GAME START後に表示）
@@ -575,6 +634,8 @@
   <script src="js/common.js"></script>
   <script>
     const VIDEO_CACHE_VER = "?v=1";
+    const IDLE_DEMO_SECONDS = 60; // 1分（60秒）放置でデモ再生
+    const EXTRA_DEMO_VIDEO = "assets/videos/demo.mp4"; // 別の動画1本のパス
 
     function handleTitlePhotoError(imgEl) {
       if (!imgEl.dataset.fallbackTried) {
@@ -588,14 +649,22 @@
     }
 
     function showHomeScreen() {
+      clearTimeout(idleTimerId);
       document.getElementById("screen-title").classList.add("hidden");
       document.getElementById("screen-home").classList.remove("hidden");
       renderChapters();
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.startMenuBGM) {
+        ShunchaSystem.startMenuBGM();
+      }
     }
 
     function showTitleScreen() {
       document.getElementById("screen-home").classList.add("hidden");
       document.getElementById("screen-title").classList.remove("hidden");
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.stopBGM) {
+        ShunchaSystem.stopBGM();
+      }
+      resetTitleIdleTimer();
     }
 
     document.getElementById("btn-game-start").addEventListener("click", () => {
@@ -758,7 +827,6 @@
         const isCleared = !!progress[ch.id];
         if (isCleared) clearCount++;
 
-        // 第1章(idx=0)は無条件で解放、第2章以降は1つ前の章をクリアしていれば解放
         const prevChapter = idx > 0 ? CHAPTERS[idx - 1] : null;
         const isUnlocked = idx === 0 || (prevChapter && !!progress[prevChapter.id]);
         const canPlay = ch.ready && isUnlocked;
@@ -825,6 +893,10 @@
     let scriptIdx = 0;
 
     function openPrologue() {
+      clearTimeout(idleTimerId);
+      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.stopBGM) {
+        ShunchaSystem.stopBGM();
+      }
       modalMode = "video";
       videoClipIdx = 0;
       document.getElementById("story-modal").classList.remove("hidden");
@@ -879,6 +951,7 @@
     }
 
     function openStoryModal(script) {
+      clearTimeout(idleTimerId);
       modalMode = "novel";
       currentScript = script;
       scriptIdx = 0;
@@ -902,6 +975,12 @@
       const video = document.getElementById("prologue-video");
       video.pause();
       document.getElementById("story-modal").classList.add("hidden");
+      const homeVisible = !document.getElementById("screen-home").classList.contains("hidden");
+      if (homeVisible && typeof ShunchaSystem !== "undefined" && ShunchaSystem.startMenuBGM) {
+        ShunchaSystem.startMenuBGM();
+      } else {
+        resetTitleIdleTimer();
+      }
     }
 
     document.getElementById("btn-modal-next").addEventListener("click", () => {
@@ -936,12 +1015,119 @@
       }
     });
 
+    /* =========================================================
+       タイトル画面 放置デモムービー機能（60秒放置・2パターンランダム再生）
+       ========================================================= */
+    let idleTimerId = null;
+    let isDemoPlaying = false;
+    let activeDemoQueue = [];
+    let demoClipIdx = 0;
+
+    function isTitleScreenActive() {
+      const titleVisible = !document.getElementById("screen-title").classList.contains("hidden");
+      const modalClosed = document.getElementById("story-modal").classList.contains("hidden");
+      return titleVisible && modalClosed && !isDemoPlaying;
+    }
+
+    function resetTitleIdleTimer() {
+      clearTimeout(idleTimerId);
+      if (!isTitleScreenActive()) return;
+      idleTimerId = setTimeout(() => {
+        if (isTitleScreenActive()) {
+          startDemoMovie();
+        }
+      }, IDLE_DEMO_SECONDS * 1000);
+    }
+
+    function startDemoMovie() {
+      isDemoPlaying = true;
+      demoClipIdx = 0;
+
+      const useExtraVideo = Math.random() < 0.5;
+      if (useExtraVideo) {
+        activeDemoQueue = [{ src: EXTRA_DEMO_VIDEO, isFallbackable: true }];
+      } else {
+        activeDemoQueue = PROLOGUE_CLIPS.map(c => ({ src: c.src, isFallbackable: false }));
+      }
+
+      const overlay = document.getElementById("demo-overlay");
+      overlay.classList.remove("hidden");
+      playDemoClip(0);
+    }
+
+    function playDemoClip(idx) {
+      if (!isDemoPlaying) return;
+      const item = activeDemoQueue[idx];
+      const video = document.getElementById("demo-video");
+
+      video.muted = true;
+      video.src = item.src + VIDEO_CACHE_VER;
+      video.load();
+
+      video.onloadedmetadata = () => {
+        if (!isDemoPlaying) return;
+        video.play().catch(() => {
+          stopDemoMovie();
+        });
+      };
+
+      video.onended = () => {
+        if (!isDemoPlaying) return;
+        demoClipIdx++;
+        if (demoClipIdx < activeDemoQueue.length) {
+          playDemoClip(demoClipIdx);
+        } else {
+          stopDemoMovie();
+        }
+      };
+
+      video.onerror = () => {
+        if (item.isFallbackable) {
+          activeDemoQueue = PROLOGUE_CLIPS.map(c => ({ src: c.src, isFallbackable: false }));
+          demoClipIdx = 0;
+          playDemoClip(0);
+        } else {
+          stopDemoMovie();
+        }
+      };
+    }
+
+    function stopDemoMovie() {
+      if (!isDemoPlaying) return;
+      isDemoPlaying = false;
+      const overlay = document.getElementById("demo-overlay");
+      const video = document.getElementById("demo-video");
+      video.pause();
+      video.removeAttribute("src");
+      overlay.classList.add("hidden");
+      resetTitleIdleTimer();
+    }
+
+    document.getElementById("demo-overlay").addEventListener("click", stopDemoMovie);
+    window.addEventListener("keydown", () => {
+      if (isDemoPlaying) {
+        stopDemoMovie();
+      } else {
+        resetTitleIdleTimer();
+      }
+    });
+
+    ["pointerdown", "mousemove", "touchstart"].forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (!isDemoPlaying) {
+          resetTitleIdleTimer();
+        }
+      }, { passive: true });
+    });
+
     window.addEventListener("load", () => {
       renderChapters();
       const params = new URLSearchParams(window.location.search);
       const fromGamePage = /(?:sec\d+|practice)\.html/i.test(document.referrer || "");
       if (params.get("menu") === "1" || fromGamePage) {
         showHomeScreen();
+      } else {
+        resetTitleIdleTimer();
       }
     });
   </script>
