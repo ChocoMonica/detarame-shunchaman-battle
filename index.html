@@ -308,7 +308,8 @@
       border-color: var(--yellow-accent);
       background: linear-gradient(180deg, #281b3b 0%, #1c132b 100%);
     }
-    .chapter-card.wip {
+    .chapter-card.wip,
+    .chapter-card.locked {
       opacity: 0.72;
     }
     .chapter-top {
@@ -536,7 +537,7 @@
       </section>
 
       <section>
-        <h2 class="section-heading">⚡ チャプター選択（どの章からでも挑戦OK！）</h2>
+        <h2 class="section-heading">⚡ チャプター選択（前の章をクリアして次のステージへ進もう！）</h2>
         <div id="chapter-grid" class="chapter-grid"></div>
       </section>
     </main>
@@ -700,7 +701,6 @@
       }
     ];
 
-    // 3分割プロローグ動画＆テロップ台本
     const PROLOGUE_CLIPS = [
       {
         src: "assets/videos/prologue_01.mp4",
@@ -722,7 +722,6 @@
       }
     ];
 
-    // 全章制覇グランドエンディング台本（小テスト宣言＋問題未作成オチの二段構え）
     const GRAND_ENDING_SCRIPT = [
       {
         visual: "🏆🎉🦸‍♂️",
@@ -755,19 +754,45 @@
       const progress = getProgress();
       let clearCount = 0;
 
-      CHAPTERS.forEach(ch => {
+      CHAPTERS.forEach((ch, idx) => {
         const isCleared = !!progress[ch.id];
         if (isCleared) clearCount++;
 
+        // 第1章(idx=0)は無条件で解放、第2章以降は1つ前の章をクリアしていれば解放
+        const prevChapter = idx > 0 ? CHAPTERS[idx - 1] : null;
+        const isUnlocked = idx === 0 || (prevChapter && !!progress[prevChapter.id]);
+        const canPlay = ch.ready && isUnlocked;
+
         const card = document.createElement("div");
         card.className = "chapter-card";
-        if (ch.ready) card.classList.add("playable");
-        else card.classList.add("wip");
+        if (canPlay) {
+          card.classList.add("playable");
+        } else if (!ch.ready) {
+          card.classList.add("wip");
+        } else {
+          card.classList.add("locked");
+        }
         if (isCleared) card.classList.add("cleared");
 
         let badgeHtml = `<span class="status-tag tag-wip">🔒 準備中</span>`;
-        if (isCleared) badgeHtml = `<span class="status-tag tag-clear">★ CLEARED!</span>`;
-        else if (ch.ready) badgeHtml = `<span class="status-tag tag-open">▶ PLAYABLE</span>`;
+        if (isCleared) {
+          badgeHtml = `<span class="status-tag tag-clear">★ CLEARED!</span>`;
+        } else if (!ch.ready) {
+          badgeHtml = `<span class="status-tag tag-wip">🔒 準備中</span>`;
+        } else if (!isUnlocked) {
+          badgeHtml = `<span class="status-tag tag-wip">🔒 LOCKED</span>`;
+        } else {
+          badgeHtml = `<span class="status-tag tag-open">▶ PLAYABLE</span>`;
+        }
+
+        let actionHtml = "";
+        if (!ch.ready) {
+          actionHtml = `<button type="button" class="btn btn-sub" style="width: 100%; cursor: not-allowed;" onclick="alert('${ch.num}『${ch.title}』はただいま制作中です！お楽しみに！')">🛠️ 順次公開予定</button>`;
+        } else if (!isUnlocked) {
+          actionHtml = `<button type="button" class="btn btn-sub" style="width: 100%; cursor: not-allowed;" onclick="alert('まずは第${idx}章『${prevChapter.title}』をクリアしよう！')">🔒 第${idx}章クリアで解放</button>`;
+        } else {
+          actionHtml = `<a href="${ch.url}" class="btn" style="width: 100%; padding: 9px;">${isCleared ? "🔄 もう一度プレイ" : "⚔️ ステージへ進む"}</a>`;
+        }
 
         card.innerHTML = `
           <div>
@@ -780,10 +805,7 @@
           </div>
           <p class="chapter-desc">${ch.desc}</p>
           <div style="margin-top: 6px;">
-            ${ch.ready
-              ? `<a href="${ch.url}" class="btn" style="width: 100%; padding: 9px;">${isCleared ? "🔄 もう一度プレイ" : "⚔️ ステージへ進む"}</a>`
-              : `<button type="button" class="btn btn-sub" style="width: 100%; cursor: not-allowed;" onclick="alert('${ch.num}『${ch.title}』はただいま制作中です！お楽しみに！')">🛠️ 順次公開予定</button>`
-            }
+            ${actionHtml}
           </div>
         `;
         grid.appendChild(card);
@@ -792,10 +814,12 @@
       document.getElementById("progress-text").textContent = `${clearCount} / 10 章 クリア`;
       if (clearCount >= 10) {
         document.getElementById("btn-grand-ending").classList.remove("hidden");
+      } else {
+        document.getElementById("btn-grand-ending").classList.add("hidden");
       }
     }
 
-    let modalMode = "novel"; // "video" or "novel"
+    let modalMode = "novel";
     let videoClipIdx = 0;
     let currentScript = [];
     let scriptIdx = 0;
@@ -842,7 +866,6 @@
         video.play().catch(() => {});
       };
 
-      // 動画が終わったら自動で次のクリップへ進む（最後の3本目が終わったら完了ボタンで閉じるか自動終了）
       video.onended = () => {
         if (videoClipIdx + 1 < PROLOGUE_CLIPS.length) {
           videoClipIdx++;
@@ -850,7 +873,6 @@
         }
       };
 
-      // 万が一ファイルが見つからない場合は紙芝居表示へ自動フォールバック
       video.onerror = () => {
         openStoryModal(PROLOGUE_CLIPS);
       };
@@ -917,7 +939,8 @@
     window.addEventListener("load", () => {
       renderChapters();
       const params = new URLSearchParams(window.location.search);
-      if (params.get("menu") === "1") {
+      const fromGamePage = /(?:sec\d+|practice)\.html/i.test(document.referrer || "");
+      if (params.get("menu") === "1" || fromGamePage) {
         showHomeScreen();
       }
     });
