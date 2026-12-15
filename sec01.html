@@ -232,13 +232,30 @@
     .word-jp { font-size: 1.85rem; font-weight: 900; margin-bottom: 8px; }
     .word-roma {
       font-family: "Consolas", "Monaco", monospace;
-      font-size: 1.95rem;
+      font-size: 1.85rem;
       font-weight: bold;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
+      word-break: break-all;
     }
     .roma-done { color: var(--pink-light); }
     .roma-next { color: var(--yellow-accent); text-decoration: underline; text-underline-offset: 6px; }
     .roma-todo { color: #7d6b94; }
+
+    .miss-penalty-toast {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      background: rgba(255, 59, 59, 0.25);
+      border: 1px solid #ff3b3b;
+      color: #ff9999;
+      font-size: 0.78rem;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .miss-penalty-toast.show { opacity: 1; }
 
     .ime-alert {
       margin-top: 10px;
@@ -307,8 +324,8 @@
       text-align: center;
       animation: flashIn 0.2s ease-out;
     }
-    .finisher-title { font-size: 3rem; font-weight: 900; color: #fff; text-shadow: 0 4px 20px #000; }
-    .finisher-sub { font-size: 1.3rem; font-weight: bold; color: var(--yellow-accent); margin-top: 8px; }
+    .finisher-title { font-size: 2.6rem; font-weight: 900; color: #fff; text-shadow: 0 4px 20px #000; }
+    .finisher-sub { font-size: 1.25rem; font-weight: bold; color: var(--yellow-accent); margin-top: 8px; }
     @keyframes flashIn {
       0% { transform: scale(1.2); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
@@ -376,14 +393,14 @@
 
         <div class="timer-center">
           <div class="timer-label">のこり時間</div>
-          <div id="battle-timer" class="timer-num">120</div>
+          <div id="battle-timer" class="timer-num">75</div>
         </div>
 
         <div class="fighter-card">
           <div class="fighter-header" style="justify-content: flex-end; text-align: right;">
             <div>
-              <div class="fighter-name" style="color: #d8b4fe;">スペース魔人</div>
-              <div style="font-size: 0.78rem; color: var(--text-muted);">敵HP：<span id="enemy-hp-text">300</span> / 300</div>
+              <div class="fighter-name" style="color: #d8b4fe;">スペース魔人（本気モード）</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">敵HP：<span id="enemy-hp-text">450</span> / 450</div>
             </div>
             <div class="fighter-avatar enemy-avatar">
               <img src="assets/images/enemy01.JPG" alt="スペース魔人" onerror="this.style.display='none'; this.parentElement.textContent='👾';" />
@@ -394,6 +411,7 @@
       </div>
 
       <div id="word-stage" class="word-stage">
+        <div id="miss-toast" class="miss-penalty-toast">MISS! 時間 -1秒 / SP -4%</div>
         <div id="word-jp" class="word-jp">準備中...</div>
         <div id="word-roma" class="word-roma"></div>
         <div id="ime-alert" class="ime-alert hidden">⚠️ 日本語入力（あ）になっています！半角英数（A）に切り替えてください</div>
@@ -401,7 +419,7 @@
 
       <div id="keyboard" class="keyboard"></div>
       <div style="text-align: center; font-size: 0.82rem; color: var(--text-muted);">
-        ※半角英数モードで入力してください。連続コンボでSPゲージが100%になると必殺技<strong>「ストロングキープレス」</strong>が発動！
+        ※タイプミスすると時間が1秒減る！正確＆高速タイピングでSPを溜めて<strong>「情報科奥義ストロングキープレス」</strong>を叩き込め！
       </div>
     </section>
 
@@ -431,43 +449,45 @@
 
   <div id="finisher-overlay" class="finisher-overlay hidden">
     <div style="font-size: 4rem;">⌨️⚡💥</div>
-    <div class="finisher-title">ストロングキープレス！！</div>
-    <div class="finisher-sub">必殺の物理キーボード打撃で 80 ダメージ！！</div>
+    <div class="finisher-title">情報科奥義ストロングキープレス！！</div>
+    <div class="finisher-sub">必殺の物理キーボード打撃で 100 ダメージ！！</div>
   </div>
 
-  <script src="js/words.js"></script>
   <script src="js/common.js"></script>
   <script>
-    const BATTLE_TIME_LIMIT = 120;
-    const MAX_ENEMY_HP = 300;
+    const BATTLE_TIME_LIMIT = 75;
+    const MAX_ENEMY_HP = 450;
     const VIDEO_CACHE_VER = "?v=2";
 
-    const FALLBACK_SEC01_WORDS = [
-      { jp: "ホームポジション", roma: "ho-mupojisyon" },
-      { jp: "キーボード", roma: "ki-bo-do" },
-      { jp: "スペースキー", roma: "supe-suki-" },
-      { jp: "エンターキー", roma: "enta-ki-" },
-      { jp: "バックスペース", roma: "bakkusupe-su" },
-      { jp: "シフトキー", roma: "sifutoki-" },
-      { jp: "ローマ字入力", roma: "ro-mazinyuuryoku" },
-      { jp: "タイピング", roma: "taipingu" },
-      { jp: "ショートカット", roma: "syo-tokatto" },
-      { jp: "コピーアンドペースト", roma: "kopi-andope-suto" },
-      { jp: "パスワード", roma: "pasuwa-do" },
-      { jp: "ログイン", roma: "roguin" },
-      { jp: "ダウンロード", roma: "daunro-do" },
-      { jp: "インターネット", roma: "inta-netto" },
-      { jp: "ブラウザ", roma: "burauza" },
-      { jp: "ファイル保存", roma: "fairuhozon" },
-      { jp: "フォルダ整理", roma: "forudaseiri" },
-      { jp: "セキュリティ", roma: "sekyuriti" },
-      { jp: "情報モラル", roma: "zyouhoumoraru" },
-      { jp: "デジタル", roma: "dejitaru" },
-      { jp: "アナログ", roma: "anarogu" },
-      { jp: "アルゴリズム", roma: "arugorizumu" },
-      { jp: "プログラミング", roma: "puroguramingu" },
-      { jp: "シュンチャマン", roma: "syuntyaman" },
-      { jp: "ストロングキープレス", roma: "sutoronguki-puresu" }
+    // 高難易度・情報Ⅰ実践ロングワードリスト
+    const HARD_SEC01_WORDS = [
+      { jp: "ホームポジションカクニン", roma: "ho-mupojisyonkakunin" },
+      { jp: "ニシンスウヘンカン", roma: "nisinsuuhenkan" },
+      { jp: "ニヨウソニンショウ", roma: "niyousoninsyou" },
+      { jp: "チョサクケンホゴホウ", roma: "tyosakukenhogohou" },
+      { jp: "コジンジョウホウホゴ", roma: "kozinzyouhouhogo" },
+      { jp: "フィッシングサギタイサク", roma: "fisshingusagitaisaku" },
+      { jp: "セキュリティアップデート", roma: "sekyuritiappude-to" },
+      { jp: "ネットワークプロトコル", roma: "nettowa-kupurotokoru" },
+      { jp: "アルゴリズムトプログラミング", roma: "arugorizumutopuroguramingu" },
+      { jp: "ヒョウホンカトリョウシカ", roma: "hyouhonkatoryousika" },
+      { jp: "サンゲンショクノゲンリ", roma: "sangensyokunogenri" },
+      { jp: "フセイアクセスキンシホウ", roma: "huseiakusesukinsihou" },
+      { jp: "マルウェアカンセンボウシ", roma: "maruweakansenbousi" },
+      { jp: "クラウドストレージホゾン", roma: "kuraudosutore-zihozon" },
+      { jp: "ワンタイムパスワード", roma: "wantaimupasuwa-do" },
+      { jp: "アンゴウカツウシン", roma: "angoukatuusin" },
+      { jp: "アイピーアドレスセッテイ", roma: "aipi-adoresusettei" },
+      { jp: "ドメインメイシステム", roma: "domeinmeisisutemu" },
+      { jp: "デジタルディバイドカイショウ", roma: "dezitarudibaidokaisyou" },
+      { jp: "ファクトチェックジッシ", roma: "fakutotyekkuzissi" },
+      { jp: "ショウドウテキトウコウキンシ", roma: "syoudoutekitoukoukinsi" },
+      { jp: "バックアップデータフクゲン", roma: "bakkuappude-tahukugen" },
+      { jp: "ショートカットキーカツヨウ", roma: "syo-tokattoki-katuyou" },
+      { jp: "タッチタイピングマスター", roma: "tattitaipingumasuta-" },
+      { jp: "バックスペーストデリート", roma: "bakkusupe-sutoderi-to" },
+      { jp: "シュンチャマンダウンロード", roma: "syuntyamandaunro-do" },
+      { jp: "ジョウホウカオウギストロングキープレス", roma: "zyouhoukaougisutoronguki-puresu" }
     ];
 
     const ROMA_EQUIVALENTS = [
@@ -551,27 +571,12 @@
       return { matched: false, updatedRemaining: remainingTarget };
     }
 
-    function getSec01WordList() {
-      if (typeof WORD_LISTS !== "undefined") {
-        if (Array.isArray(WORD_LISTS.sec01) && WORD_LISTS.sec01.length > 0) {
-          return [...WORD_LISTS.sec01];
-        }
-        const merged = [
-          ...(WORD_LISTS.beginner || []),
-          ...(WORD_LISTS.intermediate || []),
-          ...(WORD_LISTS.advanced || [])
-        ];
-        if (merged.length > 0) return merged;
-      }
-      return [...FALLBACK_SEC01_WORDS];
-    }
-
     const INTRO_SCENES = [
       {
         visual: "👾⌨️💀",
         speaker: "スペース魔人",
         isEnemy: true,
-        text: "「グハハハ！俺はキーボードの『スペースキー』以外を封印するスペース魔人だ！人差し指1本でポチポチ打つがいい！」"
+        text: "「グハハハ！本気を出した俺の超長文タイピング地獄から抜け出せるかな？ミスすれば時間も削ってやるぞ！」"
       },
       {
         visual: "📱✨🦸‍♂️",
@@ -583,7 +588,7 @@
         visual: "💖⚡🦸‍♂️",
         speaker: "情報戦隊シュンチャマン",
         isEnemy: false,
-        text: "「FとJのホームポジションから繰り出す高速タイピングの力、見せてやる！バトル開始だ！！」"
+        text: "「FとJのホームポジションから繰り出す高速かつ正確なタイピングの力、見せてやる！バトル開始だ！！」"
       }
     ];
 
@@ -592,7 +597,7 @@
         visual: "⌨️💥👾",
         speaker: "情報戦隊シュンチャマン",
         isEnemy: false,
-        text: "「これでフィニッシュだ！必殺――『ストロングキープレス』！！（ドゴォォォン！！）」"
+        text: "「これでフィニッシュだ！必殺――『情報科奥義ストロングキープレス』！！（ドゴォォォン！！）」"
       },
       {
         visual: "😵💫💥",
@@ -619,7 +624,7 @@
         visual: "😱💦⌨️",
         speaker: "情報戦隊シュンチャマン",
         isEnemy: false,
-        text: "「くそっ、指がもつれてしまった……！5分間タイピング道場で特訓して必ずリベンジするぞ！」"
+        text: "「くそっ、長文とミス削りにやられた……！5分間タイピング道場で特訓して必ずリベンジするぞ！」"
       }
     ];
 
@@ -631,6 +636,7 @@
     let spGauge = 0;
     let combo = 0;
     let timerId = null;
+    let missToastTimer = null;
     let isBattleActive = false;
 
     let wordPool = [];
@@ -657,6 +663,16 @@
         badge.className = "badge badge-ready";
         if (alertEl) alertEl.classList.add("hidden");
       }
+    }
+
+    function showMissPenalty() {
+      const toast = document.getElementById("miss-toast");
+      if (!toast) return;
+      toast.classList.add("show");
+      clearTimeout(missToastTimer);
+      missToastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 650);
     }
 
     function setupVideoPlayer(videoEl, tapOverlayEl, novelEl, srcUrl, onComplete) {
@@ -746,7 +762,7 @@
       isBattleActive = true;
       setImeWarning(false);
 
-      wordPool = getSec01WordList();
+      wordPool = [...HARD_SEC01_WORDS];
       shuffleArray(wordPool);
 
       buildKeyboard();
@@ -781,7 +797,7 @@
 
     function nextBattleWord() {
       if (wordPool.length === 0) {
-        wordPool = getSec01WordList();
+        wordPool = [...HARD_SEC01_WORDS];
         shuffleArray(wordPool);
       }
       currentWord = wordPool.pop();
@@ -809,22 +825,22 @@
     function updateBattleUI() {
       const timerEl = document.getElementById("battle-timer");
       timerEl.textContent = Math.max(0, timeLeft);
-      if (timeLeft <= 20) timerEl.classList.add("danger");
+      if (timeLeft <= 15) timerEl.classList.add("danger");
       else timerEl.classList.remove("danger");
 
       const hpVal = Math.max(0, enemyHp);
       document.getElementById("enemy-hp-text").textContent = hpVal;
       document.getElementById("enemy-hp-bar").style.width = `${(hpVal / MAX_ENEMY_HP) * 100}%`;
 
-      document.getElementById("sp-text").textContent = Math.min(100, spGauge);
-      document.getElementById("sp-bar").style.width = `${Math.min(100, spGauge)}%`;
+      const spRounded = Math.min(100, Math.floor(spGauge));
+      document.getElementById("sp-text").textContent = spRounded;
+      document.getElementById("sp-bar").style.width = `${spRounded}%`;
     }
 
     window.addEventListener("keydown", (e) => {
       if (!isBattleActive || !currentWord) return;
       if (e.key === "Tab" || e.key === "Escape") return;
 
-      // 日本語IME変換中は入力をブロック
       if (e.isComposing || e.key === "Process" || e.keyCode === 229) {
         e.preventDefault();
         setImeWarning(true);
@@ -847,8 +863,8 @@
         typedRoma += typedChar;
         remainingRoma = res.updatedRemaining;
         combo++;
-        spGauge = Math.min(100, spGauge + 4);
-        enemyHp = Math.max(0, enemyHp - 3);
+        spGauge = Math.min(100, spGauge + 2.5);
+        enemyHp = Math.max(0, enemyHp - 2);
 
         if (enemyHp <= 0) {
           updateBattleUI();
@@ -865,7 +881,7 @@
           if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
             ShunchaSystem.playSE("clear");
           }
-          enemyHp = Math.max(0, enemyHp - 12);
+          enemyHp = Math.max(0, enemyHp - 10);
           updateBattleUI();
           if (enemyHp <= 0) {
             endBattle(true);
@@ -881,6 +897,16 @@
           ShunchaSystem.playSE("miss");
         }
         combo = 0;
+        spGauge = Math.max(0, spGauge - 4);
+        timeLeft = Math.max(0, timeLeft - 1);
+        showMissPenalty();
+        updateBattleUI();
+
+        if (timeLeft <= 0) {
+          endBattle(false);
+          return;
+        }
+
         const stage = document.getElementById("word-stage");
         stage.classList.remove("shake");
         void stage.offsetWidth;
@@ -893,7 +919,7 @@
         ShunchaSystem.playSE("finish");
       }
       spGauge = 0;
-      enemyHp = Math.max(0, enemyHp - 80);
+      enemyHp = Math.max(0, enemyHp - 100);
 
       const overlay = document.getElementById("finisher-overlay");
       overlay.classList.remove("hidden");
