@@ -198,6 +198,11 @@
     .fighter-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .fighter-avatar.enemy-avatar { border-color: #a855f7; }
     .fighter-name { font-weight: 900; font-size: 1.05rem; }
+    .combo-display {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--yellow-accent);
+    }
     .bar-wrap {
       width: 100%;
       height: 14px;
@@ -207,7 +212,6 @@
       overflow: hidden;
     }
     .bar-fill { height: 100%; transition: width 0.25s ease-out; }
-    .sp-fill { background: linear-gradient(90deg, #ff2a85, #ffe600); width: 0%; }
     .hp-fill { background: linear-gradient(90deg, #a855f7, #ef4444); width: 100%; }
     .timer-center {
       text-align: center;
@@ -312,24 +316,6 @@
       box-shadow: 0 0 14px var(--pink-main);
     }
 
-    .finisher-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 42, 133, 0.92);
-      z-index: 999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      animation: flashIn 0.2s ease-out;
-    }
-    .finisher-title { font-size: 2.6rem; font-weight: 900; color: #fff; text-shadow: 0 4px 20px #000; }
-    .finisher-sub { font-size: 1.25rem; font-weight: bold; color: var(--yellow-accent); margin-top: 8px; }
-    @keyframes flashIn {
-      0% { transform: scale(1.2); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
     .shake { animation: shakeAnim 0.2s; }
     @keyframes shakeAnim {
       0%, 100% { transform: translateX(0); }
@@ -385,10 +371,9 @@
             </div>
             <div>
               <div class="fighter-name" style="color: var(--pink-light);">情報戦隊シュンチャマン</div>
-              <div style="font-size: 0.78rem; color: var(--text-muted);">必殺ゲージ（SP）：<span id="sp-text">0</span>%</div>
+              <div class="combo-display">COMBO：<span id="combo-text">0</span></div>
             </div>
           </div>
-          <div class="bar-wrap"><div id="sp-bar" class="bar-fill sp-fill"></div></div>
         </div>
 
         <div class="timer-center">
@@ -400,7 +385,7 @@
           <div class="fighter-header" style="justify-content: flex-end; text-align: right;">
             <div>
               <div class="fighter-name" style="color: #d8b4fe;">スペース魔人（本気モード）</div>
-              <div style="font-size: 0.78rem; color: var(--text-muted);">敵HP：<span id="enemy-hp-text">450</span> / 450</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">敵HP：<span id="enemy-hp-text">500</span> / 500</div>
             </div>
             <div class="fighter-avatar enemy-avatar">
               <img src="assets/images/enemy01.JPG" alt="スペース魔人" onerror="this.style.display='none'; this.parentElement.textContent='👾';" />
@@ -411,7 +396,7 @@
       </div>
 
       <div id="word-stage" class="word-stage">
-        <div id="miss-toast" class="miss-penalty-toast">MISS! 時間 -1秒 / SP -4%</div>
+        <div id="miss-toast" class="miss-penalty-toast">MISS! 時間 -1秒</div>
         <div id="word-jp" class="word-jp">準備中...</div>
         <div id="word-roma" class="word-roma"></div>
         <div id="ime-alert" class="ime-alert hidden">⚠️ 日本語入力（あ）になっています！半角英数（A）に切り替えてください</div>
@@ -419,7 +404,7 @@
 
       <div id="keyboard" class="keyboard"></div>
       <div style="text-align: center; font-size: 0.82rem; color: var(--text-muted);">
-        ※タイプミスすると時間が1秒減る！正確＆高速タイピングでSPを溜めて<strong>「情報科奥義ストロングキープレス」</strong>を叩き込め！
+        ※必殺技なしのガチタイピング勝負！タイプミスすると時間が1秒減るぞ。
       </div>
     </section>
 
@@ -447,23 +432,16 @@
     </section>
   </main>
 
-  <div id="finisher-overlay" class="finisher-overlay hidden">
-    <div style="font-size: 4rem;">⌨️⚡💥</div>
-    <div class="finisher-title">情報科奥義ストロングキープレス！！</div>
-    <div class="finisher-sub">必殺の物理キーボード打撃で 100 ダメージ！！</div>
-  </div>
-
   <script src="js/common.js"></script>
   <script>
     const BATTLE_TIME_LIMIT = 75;
-    const MAX_ENEMY_HP = 450;
+    const MAX_ENEMY_HP = 500;
     const VIDEO_CACHE_VER = "?v=2";
 
-    // 高難易度・情報Ⅰ実践ロングワードリスト
     const HARD_SEC01_WORDS = [
-      { jp: "ホームポジションカクニン", roma: "ho-mupojisyonkakunin" },
-      { jp: "二進数変換", roma: "nisinsuuhenkan" },
-      { jp: "二段階認証", roma: "nidankaininsyou" },
+      { jp: "ホームポジション確認", roma: "ho-mupojisyonkakunin" },
+      { jp: "2進数変換", roma: "nisinsuuhenkan" },
+      { jp: "二要素認証", roma: "niyousoninsyou" },
       { jp: "著作権保護法", roma: "tyosakukenhogohou" },
       { jp: "個人情報保護", roma: "kozinzyouhouhogo" },
       { jp: "フィッシング詐欺対策", roma: "fisshingusagitaisaku" },
@@ -477,7 +455,7 @@
       { jp: "クラウドストレージ保存", roma: "kuraudosutore-zihozon" },
       { jp: "ワンタイムパスワード", roma: "wantaimupasuwa-do" },
       { jp: "暗号化通信", roma: "angoukatuusin" },
-      { jp: "アイピーアドレス設定", roma: "aipi-adoresusettei" },
+      { jp: "IPアドレス設定", roma: "aipi-adoresusettei" },
       { jp: "ドメイン名システム", roma: "domeinmeisisutemu" },
       { jp: "デジタルディバイド解消", roma: "dezitarudibaidokaisyou" },
       { jp: "ファクトチェック実施", roma: "fakutotyekkuzissi" },
@@ -485,9 +463,9 @@
       { jp: "バックアップデータ復元", roma: "bakkuappude-tahukugen" },
       { jp: "ショートカットキー活用", roma: "syo-tokattoki-katuyou" },
       { jp: "タッチタイピングマスター", roma: "tattitaipingumasuta-" },
-      { jp: "バックスペーストデリート", roma: "bakkusupe-sutoderi-to" },
+      { jp: "バックスペースとデリート", roma: "bakkusupe-sutoderi-to" },
       { jp: "シュンチャマンダウンロード", roma: "syuntyamandaunro-do" },
-      { jp: "情報科奥義ストロングキープレス", roma: "zyouhoukaougisutoronguki-puresu" }
+      { jp: "情報モラルの重要性", roma: "zyouhoumorarunozyuuyousei" }
     ];
 
     const ROMA_EQUIVALENTS = [
@@ -588,7 +566,7 @@
         visual: "💖⚡🦸‍♂️",
         speaker: "情報戦隊シュンチャマン",
         isEnemy: false,
-        text: "「FとJのホームポジションから繰り出す高速かつ正確なタイピングの力、見せてやる！バトル開始だ！！」"
+        text: "「必殺技なし、純粋なタイピングの実力勝負だ！バトル開始！！」"
       }
     ];
 
@@ -597,19 +575,19 @@
         visual: "⌨️💥👾",
         speaker: "情報戦隊シュンチャマン",
         isEnemy: false,
-        text: "「これでフィニッシュだ！必殺――『情報科奥義ストロングキープレス』！！（ドゴォォォン！！）」"
+        text: "「やったぞ！一文字も逃げずにスペース魔人のHPを削り切った！」"
       },
       {
         visual: "😵💫💥",
         speaker: "スペース魔人",
         isEnemy: true,
-        text: "「グギャァァ！物理キーボードで直接殴るなんて反則だぁぁ……！（ドスン）」"
+        text: "「グギャァァ！純粋なタイピング力だけで負けるなんて……！（ドスン）」"
       },
       {
         visual: "🙇‍♂️💦🏫",
         speaker: "はたなかしゅんすけ（オチ）",
         isEnemy: false,
-        text: "「やったぜ大勝利！……って、しまったぁ！必殺技に気合を入れすぎて学校のパソコン室のキーボードを真っ二つに叩き割ってしまったぁ！……職員室でめちゃくちゃ怒られました。」"
+        text: "「大勝利だ！……って、しまったぁ！力を入れすぎてエンターキーを強打しすぎて割りまくってしまった……職員室でめちゃくちゃ怒られました。」"
       }
     ];
 
@@ -633,7 +611,6 @@
     let endingIndex = 0;
     let timeLeft = BATTLE_TIME_LIMIT;
     let enemyHp = MAX_ENEMY_HP;
-    let spGauge = 0;
     let combo = 0;
     let timerId = null;
     let missToastTimer = null;
@@ -757,7 +734,6 @@
 
       timeLeft = BATTLE_TIME_LIMIT;
       enemyHp = MAX_ENEMY_HP;
-      spGauge = 0;
       combo = 0;
       isBattleActive = true;
       setImeWarning(false);
@@ -832,9 +808,7 @@
       document.getElementById("enemy-hp-text").textContent = hpVal;
       document.getElementById("enemy-hp-bar").style.width = `${(hpVal / MAX_ENEMY_HP) * 100}%`;
 
-      const spRounded = Math.min(100, Math.floor(spGauge));
-      document.getElementById("sp-text").textContent = spRounded;
-      document.getElementById("sp-bar").style.width = `${spRounded}%`;
+      document.getElementById("combo-text").textContent = combo;
     }
 
     window.addEventListener("keydown", (e) => {
@@ -863,17 +837,11 @@
         typedRoma += typedChar;
         remainingRoma = res.updatedRemaining;
         combo++;
-        spGauge = Math.min(100, spGauge + 2.5);
         enemyHp = Math.max(0, enemyHp - 2);
 
         if (enemyHp <= 0) {
           updateBattleUI();
           endBattle(true);
-          return;
-        }
-
-        if (spGauge >= 100) {
-          triggerStrongKeyPress();
           return;
         }
 
@@ -897,7 +865,6 @@
           ShunchaSystem.playSE("miss");
         }
         combo = 0;
-        spGauge = Math.max(0, spGauge - 4);
         timeLeft = Math.max(0, timeLeft - 1);
         showMissPenalty();
         updateBattleUI();
@@ -913,29 +880,6 @@
         stage.classList.add("shake");
       }
     });
-
-    function triggerStrongKeyPress() {
-      if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.playSE) {
-        ShunchaSystem.playSE("finish");
-      }
-      spGauge = 0;
-      enemyHp = Math.max(0, enemyHp - 100);
-
-      const overlay = document.getElementById("finisher-overlay");
-      overlay.classList.remove("hidden");
-      setTimeout(() => {
-        overlay.classList.add("hidden");
-        updateBattleUI();
-        if (enemyHp <= 0) {
-          endBattle(true);
-        } else if (isBattleActive) {
-          if (typeof ShunchaSystem !== "undefined" && ShunchaSystem.startGameBGM) {
-            ShunchaSystem.startGameBGM();
-          }
-          nextBattleWord();
-        }
-      }, 1100);
-    }
 
     function endBattle(isWin) {
       clearInterval(timerId);
